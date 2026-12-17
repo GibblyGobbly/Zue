@@ -29,7 +29,7 @@
 use { die } from "util.zu"
 use { Node, mk_id_line, nodes_under } from "ast_nodes.zu"
 use { ll, ll_alloca, ll_br, ll_condbr, ll_escape, ll_label, ll_new_ctx, ll_new_label } from "ll_state.zu"
-use { ll_reg } from "ll_state.zu"
+use { float_rounds_to_zero, ll_reg } from "ll_state.zu"
 use { find_local } from "ll_scope.zu"
 use { Loop, ST, Var } from "state.zu"
 
@@ -391,6 +391,9 @@ func nx_not(n: Node) -> string {
 
 func nx_float(n: Node) -> string {
     let t = n.v
+    if (float_rounds_to_zero(t)) {
+        t = "0.0"    # too small for a float; LLVM 23 rejects it as written
+    }
     if (not contains(t, ".")) {
         t = "{t}.0"
     }

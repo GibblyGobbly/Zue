@@ -1,0 +1,55 @@
+name: Distributions
+
+# Builds Zue and runs every test on several Linux distributions, each in its own container, through
+# install.sh: the same script a user runs. A distribution that breaks the build (where LLVM lives, how ldd
+# names the loader, where the C start files are) fails its own job; the others go on.
+# Runs only by hand: Actions tab > Distributions > Run workflow. Pushes and pull requests do not start it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian 13
+            image: debian:trixie
+          - name: Ubuntu 24.04
+            image: ubuntu:24.04
+          - name: Fedora
+            image: fedora:latest
+          - name: Arch Linux
+            image: archlinux:latest
+          - name: openSUSE Tumbleweed
+            image: opensuse/tumbleweed:latest
+    steps:
+      # The images have no git; checkout then downloads the sources as an archive, which is all the build needs.
+      - name: Get the sources
+        uses: actions/checkout@v4
+
+      # A fresh Arch image has no package lists, and Arch does not support installing from stale ones.
+      - name: Update Arch
+        if: matrix.image == 'archlinux:latest'
+        run: pacman -Syu --noconfirm
+
+      - name: Refresh openSUSE repositories
+        if: startsWith(matrix.image, 'opensuse/')
+        run: zypper --non-interactive refresh
+
+      - name: Install LLVM 22 and the tools, build and test (install.sh)
+        run: sh install.sh
+
+      - name: Show the LLVM tools that were used
+        if: always()
+        run: |
+          for tool in opt llc ld.lld; do
+            cmd=$(compiler/llvm_build.sh --which "$tool")
+            echo "$tool: $cmd ($("$cmd" --version 2>/dev/null | grep -Eo '(version|LLD) [0-9.]+' | head -n 1))"
+          done

@@ -16,7 +16,7 @@ OBJ="$OUT/zue_rt_native.o"
 LL="$OUT/zue_rt_native.ll"
 ZUEC=${ZUEC:-$ROOT/bin/zue}
 # The LLVM tools in use, recorded with the object: one made by another LLVM version is rebuilt.
-TOOLS="LLVM=${LLVM:-22} OPT=${OPT:-} LLC=${LLC:-}"
+TOOLS="OPT=$("$ROOT/compiler/llvm_build.sh" --which opt) LLC=$("$ROOT/compiler/llvm_build.sh" --which llc)"
 STAMP="$OUT/zue_rt_native.cc"
 
 mkdir -p "$OUT"

@@ -23,27 +23,33 @@ ordinary executable.
 | Tool | Why | Version |
 |---|---|---|
 | Linux on x86-64 | the only platform tested | any recent distribution |
-| LLVM: `opt`, `llc`, `ld.lld`, `llvm-link` | optimize the IR, turn it into machine code and link it | 22 (another version with `LLVM=N`) |
+| LLVM: `opt`, `llc`, `ld.lld`, `llvm-link` | optimize the IR, turn it into machine code and link it | 22 (or newer; another version with `LLVM=N`) |
 | `make` | runs the build | any |
 | C library development files (`libc6-dev` on Debian) | the C and math libraries linked into every program | glibc |
 | `git` | to download the source | any |
 
 ```bash
-# Debian / Ubuntu (LLVM 22 from apt.llvm.org if the distribution does not have it)
+# Debian / Ubuntu / Mint (LLVM 22 from apt.llvm.org if the release does not have it)
 sudo apt install llvm-22 lld-22 make libc6-dev git
 
 # Fedora
 sudo dnf install llvm lld make glibc-devel git
 
-# Arch
-sudo pacman -S llvm lld make git
+# Arch / CachyOS / Manjaro (llvm22 sits next to the current llvm in /usr/lib/llvm22)
+sudo pacman -S llvm22 lld22 make git
+
+# openSUSE
+sudo zypper install llvm22 lld22 make glibc-devel git
 ```
 
-On Debian, Ubuntu or Linux Mint, `sh install.sh` in the source folder does all of this (LLVM 22 from
-apt.llvm.org, the optional tools too), then builds and tests; `sh install.sh --no-test` skips the tests.
+`sh install.sh` in the source folder does all of this on Debian, Ubuntu, Mint, Fedora, Arch and
+openSUSE (and their derivatives), then builds and tests; `sh install.sh --no-test` skips the tests.
 
-Check that `opt-22 --version` (or `opt --version`) reports 22. On a distribution with another
-version, build with `make LLVM=N`. No C compiler is needed. Optional extra: `valgrind`.
+The build finds LLVM 22 whichever way the distribution installs it: `opt-22` on PATH,
+`/usr/lib/llvm-22/bin` (Debian), `/usr/lib/llvm22/bin` (Arch), `/usr/lib64/llvm22/bin` (Fedora),
+`/usr/lib/llvm/22/bin` (Gentoo), or a plain `opt` that is version 22. Without LLVM 22 it uses the
+plain `opt` when that is newer. `make LLVM=N` picks a version, and `OPT`, `LLC` and `LLD` name the
+tools directly. No C compiler is needed. Optional extra: `valgrind`.
 
 ## Get Zue and build it
 

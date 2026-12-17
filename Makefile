@@ -3,7 +3,7 @@
 
 # Zue source -> LLVM IR -> native binary (LLVM's opt, llc and ld.lld, through compiler/llvm_build.sh).
 #
-#   make            build bin/zue from the seeds in bootstrap/ (needs LLVM 22: llvm-22 and lld-22)
+#   make            build bin/zue from the seeds in bootstrap/ (needs LLVM 22 or newer; see README.md)
 #   make test       compile and run every test, compare with test/expected/, run the native checks and
 #                   tools/check_thread_pointer.sh
 #   make verify-ir  run the tests and check every generated IR file with LLVM's verifier (opt)
