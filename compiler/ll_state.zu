@@ -80,6 +80,73 @@ export func ll_int(text: string) -> string {
     return ll_const(2, text)
 }
 
+# The significant digits of 2^-1075 = 2.4703...e-324, half of the smallest float above 0 (5^1075 has these
+# 752 digits). A literal at or below it rounds to 0.0, and LLVM 23 rejects such a constant written in decimal.
+const HALF_TINY_DIGITS: string = "2470328229206232720882843964341106861825299013071623822127928412503377536351043759326499181808" +
+    "1799618989828234772285886546332835517796989819938739800539093906315035659515570226392290858392" +
+    "4491051844359318028499365361525003193704576782492193656236698636584807570015857692699037063119" +
+    "2827955855133292783433840935197801553124659726357957462276646527282722005637400648549997709659" +
+    "9470454020828166226237857393450736339007967761930577506740176324673600968951340535537458516661" +
+    "1342237666786041621596804619144672918403005300575308490487653917113865916462395249126236538818" +
+    "7963623937328042389101867234849766823508986338858792562830275599565752445550725518931369083625" +
+    "4779186948667994968324049705821028513185451396213837722826145437693412532098591327667236328125"
+
+# Whether float literal text such as 1e-400 or 0.000...1 rounds to 0.0 as a 64-bit float. Zero itself counts.
+export func float_rounds_to_zero(text: string) -> bool {
+    let t = text
+    if (starts_with(t, "-") or starts_with(t, "+")) {
+        t = cut(t, 1, len(t))
+    }
+    let e = index_of_any(t, "eE")
+    let mant = t
+    let exp = 0
+    if (e < len(t)) {
+        mant = cut(t, 0, e)
+        let ed = cut(t, e + 1, len(t))
+        let neg = starts_with(ed, "-")
+        if (neg or starts_with(ed, "+")) {
+            ed = cut(ed, 1, len(ed))
+        }
+        while (len(ed) > 1 and starts_with(ed, "0")) {
+            ed = cut(ed, 1, len(ed))
+        }
+        if (len(ed) > 6) {
+            return neg    # 1e-9999999 is 0.0; a huge positive exponent is the lexer's error
+        }
+        exp = ed as int
+        if (neg) {
+            exp = 0 - exp
+        }
+    }
+    let whole = mant
+    let digits = mant
+    if (contains(mant, ".")) {
+        whole = cut(mant, 0, index_of(mant, "."))
+        digits = replace(mant, ".", "")
+    }
+    let lead = 0
+    while (lead < len(digits) and digits[lead] == '0') {
+        lead += 1
+    }
+    if (lead == len(digits)) {
+        return true
+    }
+    # The power of ten of the first significant digit: 2.47e-324 has -324.
+    let top = len(whole) - lead - 1 + exp
+    if (top != -324) {
+        return top < -324
+    }
+    let sig = cut(digits, lead, len(digits))
+    let half = HALF_TINY_DIGITS
+    while (len(sig) < len(half)) {
+        sig = "{sig}0"
+    }
+    while (len(half) < len(sig)) {
+        half = "{half}0"
+    }
+    return sig <= half    # exactly half way rounds to the even neighbour, 0.0
+}
+
 # Float literal text such as 3.14, 1e-05 or 2. as the text of an LLVM double constant.
 export func ll_float_text(text: string) -> string {
     let t = text
@@ -95,6 +162,10 @@ export func ll_float_text(text: string) -> string {
         if (not nonzero) {
             t = cut(t, 1, len(t))
         }
+    }
+    # A literal too small for a float is 0.0 (1e-400 prints 0.0). LLVM 23 rejects it as written.
+    if (float_rounds_to_zero(t)) {
+        return "0.0"
     }
     if (not contains(t, ".")) {
         if (not contains(t, "e") and not contains(t, "E")) {
