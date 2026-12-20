@@ -1,0 +1,52 @@
+name: Website
+
+# Builds Zue, records every example with it, builds the website and publishes it on the gh-pages branch,
+# which GitHub Pages serves at https://gibblygobbly.github.io/Zue/ (Settings > Pages > Deploy from a branch,
+# gh-pages, / (root)). Runs only by hand: Actions tab > Website > Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Get the sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --no-checkout "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --depth 1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Install LLVM 22 (opt, llc, ld.lld) from apt.llvm.org
+        run: |
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc
+          CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
+          echo "deb http://apt.llvm.org/$CODENAME/ llvm-toolchain-$CODENAME-22 main" | sudo tee /etc/apt/sources.list.d/llvm-22.list
+          sudo apt-get update && sudo apt-get install -y llvm-22 lld-22
+      - name: Build Zue
+        run: make
+      - name: Build the website
+        working-directory: website
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm run check
+          touch build/.nojekyll
+      - name: Publish on gh-pages
+        working-directory: website/build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name=GibblyGobbly -c user.email=gibblygobbly@proton.me commit -q -m "Website built from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

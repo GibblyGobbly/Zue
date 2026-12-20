@@ -30,10 +30,6 @@ jobs:
           - name: openSUSE Tumbleweed
             image: opensuse/tumbleweed:latest
     steps:
-      # The images have no git; checkout then downloads the sources as an archive, which is all the build needs.
-      - name: Get the sources
-        uses: actions/checkout@v4
-
       # A fresh Arch image has no package lists, and Arch does not support installing from stale ones.
       - name: Update Arch
         if: matrix.image == 'archlinux:latest'
@@ -42,6 +38,21 @@ jobs:
       - name: Refresh openSUSE repositories
         if: startsWith(matrix.image, 'opensuse/')
         run: zypper --non-interactive refresh
+
+      # The images have no git: install it, then clone this commit.
+      - name: Get the sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if command -v apt-get > /dev/null; then apt-get update && apt-get install -y git ca-certificates
+          elif command -v dnf > /dev/null; then dnf install -y git
+          elif command -v pacman > /dev/null; then pacman -S --noconfirm git
+          elif command -v zypper > /dev/null; then zypper --non-interactive install git
+          fi
+          git config --global --add safe.directory "$PWD"
+          git clone --no-checkout "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --depth 1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
 
       - name: Install LLVM 22 and the tools, build and test (install.sh)
         run: sh install.sh
