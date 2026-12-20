@@ -55,7 +55,10 @@ elif command -v dnf > /dev/null; then
     $SUDO dnf install -y clang gdb valgrind || echo "[WARN] an optional tool did not install; the build does not need it"
 elif command -v zypper > /dev/null; then
     echo "== zypper"
-    $SUDO zypper --non-interactive install make python3 git glibc-devel diffutils gawk findutils
+    # Any awk will do; the container images ship busybox-gawk, which conflicts with gawk.
+    AWK_PKG=gawk
+    if command -v awk > /dev/null; then AWK_PKG=; fi
+    $SUDO zypper --non-interactive install make python3 git glibc-devel diffutils $AWK_PKG findutils
     $SUDO zypper --non-interactive install llvm22 lld22 || $SUDO zypper --non-interactive install llvm lld
     $SUDO zypper --non-interactive install clang gdb valgrind || echo "[WARN] an optional tool did not install; the build does not need it"
 else
