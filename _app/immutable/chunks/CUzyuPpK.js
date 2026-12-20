@@ -1,0 +1,1 @@
+import{a as e,f as s}from"./Bl0OBy0Y.js";import{y as m,v as f,b0 as i,w as p}from"./CxEomQRR.js";import{s as n}from"./DVgH7sYl.js";import{s as h}from"./3ae8fGpK.js";import{b}from"./DlTf4HSX.js";var c=s("<a><!></a>");function L(t,r){var a=c(),o=f(a);n(o,()=>r.children??i),p(a),m(()=>h(a,"href",`${b??""}${r.href??""}`)),e(t,a)}export{L};

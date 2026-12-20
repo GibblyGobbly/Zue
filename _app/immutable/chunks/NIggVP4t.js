@@ -1,0 +1,1 @@
+import{t as p}from"./9JK7qhhf.js";import{b7 as r,h as i}from"./CxEomQRR.js";function b(t,s,y,f){var l=t[r];if(i||l!==s){var e=p(s);(!i||e!==t.getAttribute("style"))&&(e==null?t.removeAttribute("style"):t.style.cssText=e),t[r]=s}return f}export{b as s};

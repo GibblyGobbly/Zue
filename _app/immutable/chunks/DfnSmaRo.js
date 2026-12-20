@@ -1,0 +1,1 @@
+function i(e){return String(e??"").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").split(/(`[^`]*`)/).filter(t=>t!=="").map(t=>t.startsWith("`")&&t.endsWith("`")&&t.length>1?{code:!0,text:t.slice(1,-1)}:{code:!1,text:t})}function a(e){return i(e).map(n=>n.text).join("")}export{i,a as p};
