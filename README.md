@@ -8,6 +8,12 @@
   Simple. Fast. Fun. A language that reads like JavaScript and runs as native code.
 </p>
 
+<p align="center">
+  <a href="https://gibblygobbly.github.io/Zue/">Website</a> ·
+  <a href="https://gibblygobbly.github.io/Zue/learn/hello-world/">Tutorial</a> ·
+  <a href="https://gibblygobbly.github.io/Zue/reference/">Reference</a>
+</p>
+
 ---
 
 Zue is a compiled, self-hosted programming language with JavaScript-like syntax. The compiler is
