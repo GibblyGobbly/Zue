@@ -1,6 +1,6 @@
 let ch = channel()
 
-func ping(c) {
+func ping(c: channel) {
     send(c, "ping")
     print("ping handed over")
 }

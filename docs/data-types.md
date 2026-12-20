@@ -95,7 +95,7 @@ append(a.items, "y")       // Type Error: cannot append string to list<int>
 The checker writes the type of such a value with the field types after the name: `a` is a
 `Stack<list<int>>`, and `Pair(1, "a")` of `template Pair { a, b }` is a `Pair<int,string>`. A variable
 keeps the field types of its first value (`x = Box("s")` after `let x = Box(1)` is an error), and a
-function with an untyped parameter is checked for each kind of value it is given. An annotation such as
+parameter of an open type (a template with a field without a type) takes the full type of each call's argument. An annotation such as
 `p: Stack` takes any `Stack`. At run time an untyped field is not checked, and a `data` field never is.
 
 ## data

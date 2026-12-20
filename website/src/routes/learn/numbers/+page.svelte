@@ -21,7 +21,8 @@
 <Example id="numbers" />
 
 <ul>
-  <li><code>/</code> follows the types: two ints give an int that truncates toward zero, and any float makes it a float.</li>
+  <li><code>/</code> follows the types: two ints give an int that truncates toward zero, two floats give a float.</li>
+  <li>An int and a float never mix. A number written in the code adapts (<code>1 + 1.5</code> is <code>2.5</code>), but with <code>let n = 1</code>, <code>n + 1.5</code> is an error: write <code>float(n) + 1.5</code>.</li>
   <li><code>%</code> takes the sign of the left side, and also works on floats.</li>
   <li><code>**</code> is the power operator. It is right-associative, so <code>2 ** 3 ** 2</code> is 512.</li>
   <li>Bitwise operators <code>&amp; | ^ &lt;&lt; &gt;&gt; ~</code> are for ints only and bind tighter than comparisons, unlike C.</li>

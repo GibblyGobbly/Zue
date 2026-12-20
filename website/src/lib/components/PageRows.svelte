@@ -18,8 +18,8 @@
 <style>
   .page { display: grid; grid-template-columns: 5rem 1fr auto; gap: 0.8rem; align-items: center; margin: 0.6rem 0; font-family: var(--mono); font-size: 0.78rem; }
   .size { font-weight: 700; }
-  .grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); border: var(--line) solid var(--ink); background: var(--slab); box-shadow: var(--shadow-sm); height: 2rem; }
-  i { border-right: 2px solid var(--ink); display: block; }
+  .grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); border: 1px solid var(--border); background: var(--slab); box-shadow: var(--shadow-sm); height: 2rem; }
+  i { border-right: 1px solid var(--border); display: block; }
   i:last-child { border-right: 0; }
   i.live { background: var(--blue); }
   i.dead { background: repeating-linear-gradient(135deg, var(--ink) 0 3px, transparent 3px 6px); }

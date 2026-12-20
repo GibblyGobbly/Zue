@@ -1,4 +1,4 @@
-func add(a, b) {
+func add(a: int, b: int) {
     return a + b
 }
 let t = spawn(add, 20, 22)

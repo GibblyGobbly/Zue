@@ -1,12 +1,10 @@
-func pass(v) { return [v, null][0] }
-
-func inner(n) {
+func inner(n: int) {
     let xs = [1, 2, 3]
     return xs[n]
 }
 
-func outer(n) {
+func outer(n: int) {
     return inner(n + 5)
 }
 
-print(outer(pass(1)))
+print(outer(1))

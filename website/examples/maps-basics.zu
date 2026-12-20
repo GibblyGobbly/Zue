@@ -2,7 +2,7 @@ let player = {"name": "Astra", "hp": 100}
 print(player["name"], player.hp)
 map_set(player, "hp", 125)
 player.level = 3
-print(map_get(player, "hp"), map_get(player, "nope"))
+print(map_get(player, "hp"), map_get(player, "nope", 0))
 print(map_has(player, "level"), map_has(player, "gold"))
 print(map_keys(player))
 print(map_values(player))

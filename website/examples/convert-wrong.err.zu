@@ -1,0 +1,2 @@
+let line = "4x"
+print(line as int)

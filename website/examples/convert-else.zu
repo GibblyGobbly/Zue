@@ -1,0 +1,16 @@
+func parse(text: string) {
+    if (let n = text as int) {
+        print("{text} is the number {n}")
+    } else {
+        print("{text} is not a number")
+    }
+}
+parse("12")
+parse("twelve")
+
+let ages = {"Ann": 30}
+let age = ages["Bob"] else {
+    print("no age for Bob")
+    exit(0)
+}
+print(age)

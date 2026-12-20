@@ -27,7 +27,7 @@
       <tr><td><code>null</code></td><td><code>null</code></td></tr>
       <tr><td><code>[1, 2, 3]</code></td><td><code>list</code></td></tr>
       <tr><td><code>{'{"key": value}'}</code></td><td><code>map</code></td></tr>
-      <tr><td><code>func(x) {'{ return x }'}</code></td><td><code>function</code></td></tr>
+      <tr><td><code>func(x: int) {'{ return x }'}</code></td><td><code>function</code></td></tr>
       <tr><td>a builtin such as <code>len</code></td><td><code>native_function</code></td></tr>
     </tbody>
   </table>

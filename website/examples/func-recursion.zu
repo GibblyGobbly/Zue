@@ -1,4 +1,4 @@
-func fact(n) {
+func fact(n: int) {
     if (n <= 1) {
         return 1
     }
@@ -7,7 +7,7 @@ func fact(n) {
 print(fact(10))
 print(fact(20))
 
-func fib(n) {
+func fib(n: int) {
     if (n < 2) {
         return n
     }

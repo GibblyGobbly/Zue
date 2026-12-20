@@ -1,10 +1,10 @@
-func greet(name, greeting = "Hello") {
+func greet(name: string, greeting: string = "Hello") {
     return "{greeting}, {name}"
 }
 print(greet("Astra"))
 print(greet("Astra", "Hi"))
 
-let inc = func(x) { return x + 1 }
+let inc = func(x: int) { return x + 1 }
 print(inc(41))
 
 func nothing() { }

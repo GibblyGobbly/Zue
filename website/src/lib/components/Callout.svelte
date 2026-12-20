@@ -3,39 +3,27 @@
 <script>
   // kind: "rule" (a language rule), "trap" (a mistake that is easy to make), "note" (extra detail)
   let { kind = 'note', title = '', children } = $props();
-  const labels = { rule: 'Rule', trap: 'Trap', note: 'Note' };
+  const labels = { rule: 'Rule', trap: 'Watch out', note: 'Note' };
 </script>
 
 <aside class={kind}>
-  <span class="label">{labels[kind]}{title ? ` / ${title}` : ''}</span>
+  <p class="label">{labels[kind]}{title ? `: ${title}` : ''}</p>
   <div class="body">{@render children?.()}</div>
 </aside>
 
 <style>
   aside {
-    position: relative;
-    border: var(--line) solid var(--ink);
-    background: var(--slab);
-    box-shadow: var(--shadow-sm);
-    padding: 1.35rem 1.1rem 0.9rem;
+    --tone: var(--mute);
+    --tint: var(--slab);
+    border-left: 3px solid var(--tone);
+    background: var(--tint);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.9rem 1.15rem;
     margin-block: 1.6rem;
   }
-  .label {
-    position: absolute;
-    top: -0.85rem;
-    left: 0.8rem;
-    font-family: var(--mono);
-    font-weight: 700;
-    font-size: 0.74rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    background: var(--ink);
-    color: var(--paper);
-    padding: 0.12rem 0.5rem;
-  }
-  .rule { border-left-width: 12px; border-left-color: var(--blue); }
-  .trap { background: color-mix(in srgb, var(--hazard) 22%, var(--slab)); }
-  .trap .label { background: var(--hazard); color: #111110; }
+  .rule { --tone: var(--blue); --tint: var(--blue-soft); }
+  .trap { --tone: var(--hazard); --tint: var(--hazard-soft); }
+  .label { margin: 0 0 0.35rem; font-size: 0.85rem; font-weight: 650; color: var(--tone); }
   .body :global(p) { margin: 0; }
   .body :global(p + p) { margin-top: 0.7rem; }
 </style>

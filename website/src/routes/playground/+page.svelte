@@ -39,7 +39,7 @@
   .page { padding-block: 2.4rem 1rem; max-width: 60rem; }
   .lead { max-width: 60ch; font-size: 1.1rem; margin: 1rem 0 1.6rem; }
   .pick { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin-bottom: 0.6rem; }
-  label { font-family: var(--mono); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
-  select { font-family: var(--mono); font-size: 0.95rem; padding: 0.4rem 0.6rem; border: var(--line) solid var(--ink); background: var(--slab); color: var(--ink); border-radius: 0; box-shadow: var(--shadow-sm); }
+  label { font-family: var(--mono); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.06em; }
+  select { font-family: var(--mono); font-size: 0.95rem; padding: 0.4rem 0.6rem; border: 1px solid var(--border); background: var(--slab); color: var(--ink); border-radius: 0; box-shadow: var(--shadow-sm); }
   .n { font-family: var(--mono); font-size: 0.8rem; color: var(--mute); }
 </style>

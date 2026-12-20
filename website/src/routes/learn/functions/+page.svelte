@@ -8,7 +8,7 @@
 
 <svelte:head><title>Functions · Learn Zue</title></svelte:head>
 
-<LessonHead title="Functions" lead="Define a function, give a parameter a default value, and call it." />
+<LessonHead title="Functions" lead="Define a function, give its parameters types and defaults, and call it by position or by name." />
 
 
 
@@ -17,11 +17,33 @@
 <Example id="func-basics" />
 
 <p>
+  Every parameter has a type, written after a colon, in a named function and in a function value alike. A call with the
+  wrong type stops the build, and the error shows both the parameter and the argument:
+</p>
+
+<Example id="func-types-wrong" shown />
+
+<p>
   A parameter with a default must come after the ones without. Calling with the wrong number of arguments is an
   <code>Argument Error</code> that names the function: <code>area() expects 2 arguments, but got 1</code>.
 </p>
 
 <Example id="errors-arity" shown />
+
+<h2>Named arguments</h2>
+
+<p>
+  A call can name its arguments. This helps when a function has defaults and you want to change only one of them:
+</p>
+
+<Example id="func-named" />
+
+<p>
+  Named arguments come after the positional ones, in the order of the parameters. A wrong name stops the build and says
+  what to write:
+</p>
+
+<Example id="func-named-wrong" shown />
 
 <h2>Order matters at the top level</h2>
 

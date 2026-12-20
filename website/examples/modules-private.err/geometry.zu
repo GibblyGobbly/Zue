@@ -1,5 +1,5 @@
 export const PI_ISH = 3.14
-export func area(w, h) {
+export func area(w: int, h: int) {
     return w * h
 }
 func secret() {

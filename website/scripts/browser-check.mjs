@@ -4,7 +4,7 @@
 // Opens every page of the built site in Chrome, at phone and desktop width, in both themes, and fails on:
 // console errors, sideways scrolling, a Run button that gives no result, text that is hard to read while the
 // pointer is over a link or button (contrast under 4.5), a reference search that finds nothing, and a header
-// link to Inside that does not open the first page. Needs `npm run build` first and playwright-core and Chrome.
+// link to Internals that does not open the first page. Needs `npm run build` first and playwright-core and Chrome.
 import { spawn } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -25,8 +25,8 @@ function routes(dir, pre = '') {
   return out;
 }
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: site, stdio: 'ignore' });
-const stop = () => server.kill();
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: site, stdio: 'ignore', detached: true });
+const stop = () => { try { process.kill(-server.pid); } catch {} };
 process.on('exit', stop);
 for (let i = 0; i < 50; i++) {
   try { if ((await fetch(URL)).ok) break; } catch {}
@@ -63,7 +63,7 @@ for (const theme of ['light', 'dark']) {
           if (!/exit status/.test(t)) fail(`${theme} ${r}: terminal ${i} has no result`);
         }
         // Hover every link and button and measure the contrast of the text inside.
-        const els = await page.$$('a, button.btn, .tabs button, .toggle button, .mini, summary');
+        const els = await page.$$('a, button.btn, .tabs button, button.toggle, .mini, summary');
         const seen = new Set();
         for (const el of els.slice(0, 70)) {
           try { await el.scrollIntoViewIfNeeded({ timeout: 400 }); await el.hover({ timeout: 600 }); } catch { continue; }
@@ -94,9 +94,9 @@ for (const theme of ['light', 'dark']) {
 
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await page.goto(URL + '/', { waitUntil: 'networkidle' });
-await page.click('header nav a:has-text("Inside")');
-await page.waitForLoadState('networkidle');
-if (!/\/internals\/memory\/$/.test(page.url())) fail(`Inside opens ${page.url()}, not the first page`);
+await page.click('header nav a:has-text("Internals")');
+await page.waitForURL(/\/internals\//, { timeout: 5000 }).catch(() => {});
+if (!/\/internals\/memory\/$/.test(page.url())) fail(`Internals opens ${page.url()}, not the first page`);
 await page.goto(URL + '/reference/', { waitUntil: 'networkidle' });
 await page.fill('#rq', 'shuffle');
 if ((await page.$$eval('.hits li a', (e) => e.length)) < 1) fail('reference search found nothing for shuffle');
@@ -105,7 +105,8 @@ if ((await page.$$eval('.hits li a', (e) => e.length)) < 1) fail('reference sear
 await page.goto(URL + '/learn/modules/', { waitUntil: 'networkidle' });
 await page.click('.tabs button:nth-child(2)');
 if (!/export const PI_ISH/.test(await page.inputValue('.ed textarea'))) fail('module tab did not switch');
-await page.click('.toggle button:nth-child(3)');
+await page.click('button.toggle');
+await page.click('button.toggle');
 await page.reload({ waitUntil: 'networkidle' });
 if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== 'dark') fail('theme did not persist');
 

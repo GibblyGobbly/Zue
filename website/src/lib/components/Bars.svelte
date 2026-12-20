@@ -21,8 +21,8 @@
   .bars { margin: 1.6rem 0; max-width: 46rem; font-family: var(--mono); font-size: 0.82rem; }
   .row { display: grid; grid-template-columns: 11rem 1fr 6.5rem; gap: 0.7rem; align-items: center; margin-bottom: 0.55rem; }
   .label { font-weight: 700; }
-  .rail { border: var(--line) solid var(--ink); background: var(--slab); height: 1.5rem; }
-  .fill { height: 100%; background: var(--ink); }
+  .rail { border: 1px solid var(--border); background: var(--slab); height: 1.5rem; }
+  .fill { height: 100%; background: var(--surface-2); }
   .fill.blue { background: var(--blue); }
   .fill.hazard { background: var(--hazard); }
   .val { font-weight: 700; }

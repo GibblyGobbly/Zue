@@ -1,4 +1,4 @@
-func name_of(choice) {
+func name_of(choice: int) {
     switch (choice) {
         case 1:
             return "one"

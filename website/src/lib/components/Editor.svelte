@@ -62,7 +62,7 @@
     padding-inline: 0.7rem;
     text-align: right;
     color: var(--tok-com);
-    border-right: 2px solid var(--tok-com);
+    border-right: 1px solid var(--code-line);
     user-select: none;
     overflow: hidden;
   }

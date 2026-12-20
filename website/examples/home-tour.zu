@@ -1,6 +1,6 @@
 let names = ["Astra", "Nova", "Kit"]
 
-func greet(name) {
+func greet(name: string) {
     return "Hello, {name}!"
 }
 

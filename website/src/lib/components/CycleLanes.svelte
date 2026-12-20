@@ -28,9 +28,9 @@
 <style>
   figure { margin: 1.8rem 0; max-width: 100%; }
   .lane { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.7rem; align-items: stretch; margin-bottom: 0.7rem; }
-  .who { font-family: var(--mono); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; align-self: center; }
-  .track { display: flex; border: var(--line) solid var(--ink); box-shadow: var(--shadow-sm); background: var(--slab); min-height: 4.6rem; }
-  .seg { padding: 0.4rem 0.5rem; border-right: 2px solid var(--ink); display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; font-size: 0.78rem; line-height: 1.25; min-width: 0; }
+  .who { font-family: var(--mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; align-self: center; }
+  .track { display: flex; border: 1px solid var(--border); box-shadow: var(--shadow-sm); background: var(--slab); min-height: 4.6rem; }
+  .seg { padding: 0.4rem 0.5rem; border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; font-size: 0.78rem; line-height: 1.25; min-width: 0; }
   .seg:last-child { border-right: 0; }
   .seg small { font-family: var(--mono); font-size: 0.68rem; opacity: 0.75; }
   .seg b { font-weight: 700; }

@@ -1,4 +1,4 @@
-func tiny(n) {
+func tiny(n: int) {
     return n * 2
 }
 let handles = []
@@ -7,6 +7,7 @@ for (let i = 0; i < 20000; i++) {
 }
 let total = 0
 for (let h in handles) {
-    total += wait(h)
+    let r: int = wait(h)
+    total += r
 }
 print("20000 threads, total {total}")

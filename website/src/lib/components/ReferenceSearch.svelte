@@ -23,8 +23,8 @@
 </script>
 
 <div class="search">
-  <label for="rq">Look something up</label>
-  <input id="rq" type="search" bind:value={q} placeholder="a function, a word, or an error code" autocomplete="off" />
+  <label for="rq" class="sr-only">Search the reference</label>
+  <input id="rq" type="search" bind:value={q} placeholder="Search functions, words or error codes" autocomplete="off" />
   {#if q.trim()}
     <ul class="hits" aria-label="Search results">
       {#each hits as h}
@@ -43,24 +43,25 @@
 
 <style>
   .search { position: relative; margin-bottom: 2rem; }
-  label { display: block; font-family: var(--mono); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+  label { display: block; font-weight: 600; font-size: 0.85rem; color: var(--mute); margin-bottom: 0.4rem; }
   input {
     width: 100%;
-    font-family: var(--mono);
-    font-size: 1.1rem;
-    padding: 0.7rem 0.9rem;
-    border: var(--line) solid var(--ink);
-    background: var(--slab);
+    font-size: 1rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    background: var(--paper);
     color: var(--ink);
-    border-radius: 0;
+    border-radius: 10px;
     box-shadow: var(--shadow-sm);
+    outline: none;
   }
   .hits {
     list-style: none;
     margin: 0.4rem 0 0;
     padding: 0;
-    border: var(--line) solid var(--ink);
-    background: var(--slab);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--paper);
     box-shadow: var(--shadow);
     position: absolute;
     left: 0;
@@ -69,12 +70,13 @@
     max-height: 26rem;
     overflow: auto;
   }
-  li + li { border-top: 2px solid var(--ink); }
+  li + li { border-top: 1px solid var(--border); }
   a { display: block; padding: 0.55rem 0.9rem; text-decoration: none; color: var(--ink); }
-  a:hover, a:focus-visible { background: var(--paper); box-shadow: inset 8px 0 0 var(--blue); padding-left: 1.3rem; color: var(--ink); }
+  a:hover, a:focus-visible { background: var(--blue-soft); color: var(--ink); text-decoration: none; }
+  input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
   .what { display: flex; gap: 0.8rem; align-items: baseline; flex-wrap: wrap; }
   .what code { font-weight: 700; }
-  .where { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+  .where { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--mute); }
   .desc { display: block; font-size: 0.9rem; color: var(--mute); margin-top: 0.15rem; }
   .none { padding: 0.8rem 0.9rem; }
 </style>

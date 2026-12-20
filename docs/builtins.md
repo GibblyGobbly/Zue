@@ -457,13 +457,13 @@ of these does not hold, or the column count of `a` does not equal the row count 
 ### Example: distance between two points
 
 ```javascript
-func distance(x1, y1, x2, y2) {
+func distance(x1: float, y1: float, x2: float, y2: float) {
     let dx = x2 - x1
     let dy = y2 - y1
-    return sqrt(pow(dx, 2) + pow(dy, 2))
+    return sqrt(dx * dx + dy * dy)
 }
 
-print(distance(0, 0, 3, 4))   # 5
+print(distance(0, 0, 3, 4))   # 5.0
 ```
 
 ### Example: dice statistics

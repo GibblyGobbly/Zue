@@ -1,4 +1,4 @@
-func chatter(name, times) {
+func chatter(name: string, times: int) {
     for (let i = 0; i < times; i++) {
         print("{name} {i}")
         yield()

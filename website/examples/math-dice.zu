@@ -1,4 +1,4 @@
-func roll_dice(num_rolls) {
+func roll_dice(num_rolls: int) {
     srand(42)
     let total = 0
     let lowest = 6

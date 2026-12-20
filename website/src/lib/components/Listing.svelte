@@ -21,7 +21,7 @@
 <style>
   figure {
     margin: 1.4rem 0;
-    border: var(--line) solid var(--ink);
+    border: 1px solid var(--border);
     box-shadow: var(--shadow);
     background: var(--code-bg);
     color: var(--code-fg);
@@ -31,8 +31,8 @@
     font-family: var(--mono);
     font-size: 0.78rem;
     font-weight: 700;
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--surface-2);
+    color: var(--ink);
     padding: 0.25rem 0.8rem;
     letter-spacing: 0.04em;
   }
@@ -45,7 +45,7 @@
     text-align: right;
     color: var(--tok-com);
     background: var(--code-bg);
-    border-right: 2px solid var(--tok-com);
+    border-right: 1px solid var(--code-line);
     user-select: none;
   }
   .src { padding-inline: 1rem; flex: 1; }

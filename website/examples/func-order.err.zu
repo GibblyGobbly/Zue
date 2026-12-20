@@ -1,5 +1,5 @@
 print(later(2))
 
-func later(x) {
+func later(x: int) {
     return x * 2
 }

@@ -51,45 +51,43 @@
 </section>
 
 <style>
-  .ex { margin: 1.8rem 0; }
+  .ex { margin: 1.8rem 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); background: var(--code-bg); }
   .bar {
     display: flex;
     align-items: stretch;
     justify-content: space-between;
-    background: var(--ink);
-    color: var(--paper);
-    border: var(--line) solid var(--ink);
-    border-bottom: 0;
+    min-height: 2.5rem;
+    background: var(--slab);
+    border-bottom: 1px solid var(--border);
   }
-  .file { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; padding: 0.35rem 0.8rem; letter-spacing: 0.04em; }
+  .file { display: flex; align-items: center; font-family: var(--mono); font-size: 0.8rem; color: var(--mute); padding: 0 1rem; }
   .tabs { display: flex; flex-wrap: wrap; }
   .tabs button {
     font-family: var(--mono);
-    font-size: 0.78rem;
-    font-weight: 700;
+    font-size: 0.8rem;
     background: transparent;
-    color: var(--paper);
+    color: var(--mute);
     border: 0;
-    border-right: 2px solid var(--paper);
-    padding: 0.35rem 0.8rem;
-  }
-  .tabs button.on { background: var(--blue); color: var(--blue-ink); }
-  .actions { display: flex; }
-  .mini {
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    background: transparent;
-    color: var(--paper);
-    border: 0;
-    border-left: 2px solid var(--paper);
+    border-bottom: 2px solid transparent;
     padding: 0 1rem;
   }
-  .mini:hover { background: var(--paper); color: var(--ink); }
-  .mini.go { background: var(--blue); color: var(--blue-ink); }
-  .mini.go:hover { background: var(--hazard); color: #111110; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button.on { color: var(--ink); border-bottom-color: var(--blue); }
+  .actions { display: flex; align-items: center; gap: 0.35rem; padding-right: 0.5rem; }
+  .mini {
+    font-family: var(--display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--mute);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+  }
+  .mini:hover { color: var(--ink); background: var(--paper); }
+  .mini.go { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
+  .mini.go:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
   .mini:disabled { opacity: 0.5; }
-  .editor { border: var(--line) solid var(--ink); border-bottom: 0; box-shadow: var(--shadow); position: relative; z-index: 1; }
+  .editor { position: relative; }
+  .ex :global(.term) { border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; margin: 0; }
 </style>

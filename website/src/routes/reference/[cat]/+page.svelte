@@ -29,7 +29,7 @@
   h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
   .lead { max-width: 56ch; font-size: 1.1rem; margin: 0.9rem 0 2rem; }
   .group { font-size: 1.3rem; margin: 2.4rem 0 0.4rem; }
-  .entry { border-top: 2px solid var(--ink); padding: 1rem 0.8rem 1.1rem; scroll-margin-top: 5.5rem; }
+  .entry { border-top: 1px solid var(--border); padding: 1rem 0.8rem 1.1rem; scroll-margin-top: 5.5rem; }
   .entry:target { background: color-mix(in srgb, var(--blue) 16%, transparent); box-shadow: inset 8px 0 0 var(--blue); }
   .entry:hover { background: var(--slab); }
   h3 { font-family: var(--mono); font-size: 1.05rem; font-weight: 700; display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: baseline; }
@@ -38,5 +38,5 @@
   .perma:hover { color: var(--blue); }
   .desc { margin: 0.5rem 0 0; max-width: 70ch; }
   .eg { margin: 0.5rem 0 0; font-size: 0.92rem; }
-  .eg span { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-right: 0.4rem; background: var(--ink); color: var(--paper); padding: 0.05rem 0.4rem; }
+  .eg span { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; margin-right: 0.4rem; background: var(--surface-2); color: var(--ink); padding: 0.05rem 0.4rem; }
 </style>

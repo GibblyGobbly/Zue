@@ -1,12 +1,12 @@
-func producer(out) {
+func producer(out: channel) {
     for (let i = 1; i <= 5; i++) {
         send(out, i)
     }
 }
 
-func squarer(inp, out) {
+func squarer(inp: channel, out: channel) {
     for (let i = 0; i < 5; i++) {
-        let v = recv(inp)
+        let v: int = recv(inp)
         send(out, v * v)
     }
 }
@@ -18,7 +18,7 @@ spawn(squarer, raw, squared)
 
 let total = 0
 for (let i = 0; i < 5; i++) {
-    let v = recv(squared)
+    let v: int = recv(squared)
     print("got {v}")
     total += v
 }

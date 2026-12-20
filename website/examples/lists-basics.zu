@@ -3,7 +3,12 @@ l[-1] = 99
 append(l, 4)
 print(l, len(l))
 print(remove(l, 0), l)
-print(find(l, 99), find(l, 1000))
+print(find(l, 99))
+if (let i = find(l, 1000)) {
+    print(i)
+} else {
+    print("1000 is not in the list")
+}
 print(slice(l, 0, 1))
 print(contains(l, 4))
 

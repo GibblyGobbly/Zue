@@ -17,7 +17,7 @@
 <ul>
   <li><code>replace</code> always replaces every match. There is no single-occurrence version, and an empty <code>old</code> changes nothing.</li>
   <li><code>split</code> drops empty pieces, and an empty delimiter splits into characters.</li>
-  <li><code>to_int</code> and <code>to_float</code> read the whole text, spaces around it allowed. Text that is not a number, a number outside the 64-bit range, and the words <code>nan</code> and <code>inf</code> are all errors.</li>
+  <li><code>text as int</code> and <code>text as float</code> read the whole text, spaces around it allowed. Text that is not a number, a number outside the 64-bit range, and the words <code>nan</code> and <code>inf</code> are all errors. See <Link href="/learn/conversions/">Conversions and missing values</Link>.</li>
   <li><code>fixed(x, decimals)</code> and <code>to_string(x, digits)</code> format floats. See <Link href="/learn/values/">Values and variables</Link>.</li>
 </ul>
 

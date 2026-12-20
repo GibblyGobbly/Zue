@@ -21,11 +21,11 @@
   .cells { margin: 1.6rem 0; max-width: 40rem; font-family: var(--mono); font-size: 0.85rem; }
   .row { display: grid; grid-template-columns: 6.5rem 6rem 1fr auto; align-items: stretch; margin-bottom: 0.45rem; }
   .label { padding: 0.4rem 0.5rem 0.4rem 0; font-weight: 700; }
-  .tag, .pay { border: var(--line) solid var(--ink); background: var(--slab); padding: 0.4rem 0.6rem; }
-  .tag { background: var(--ink); color: var(--paper); border-right: 0; text-align: center; font-weight: 700; }
+  .tag, .pay { border: 1px solid var(--border); background: var(--slab); padding: 0.4rem 0.6rem; }
+  .tag { background: var(--surface-2); color: var(--ink); border-right: 0; text-align: center; font-weight: 700; }
   .pay.ptr { background: var(--blue); color: var(--blue-ink); }
   .to { padding: 0.4rem 0 0.4rem 0.7rem; color: var(--mute); }
-  .scale { display: grid; grid-template-columns: 6.5rem 6rem 1fr; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); }
+  .scale { display: grid; grid-template-columns: 6.5rem 6rem 1fr; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--mute); }
   .scale span:first-child { grid-column: 2; text-align: center; }
   .scale span:last-child { grid-column: 3; padding-left: 0.6rem; }
 </style>

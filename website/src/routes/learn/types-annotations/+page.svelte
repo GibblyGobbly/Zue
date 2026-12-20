@@ -8,7 +8,7 @@
 
 <svelte:head><title>Writing types down · Learn Zue</title></svelte:head>
 
-<LessonHead title="Writing types down" lead="Type annotations, strict mode, and the speed they can buy." />
+<LessonHead title="Writing types down" lead="Type annotations, every type known, and the speed they can buy." />
 
 <h2>Writing the type down</h2>
 
@@ -16,7 +16,8 @@
   A type can follow a colon on a variable, a parameter or a field. <code>list</code> and <code>map</code> take an element
   type in angle brackets and may nest (<code>map&lt;list&lt;int&gt;&gt;</code>). The names are <code>int</code>,
   <code>float</code>, <code>bool</code>, <code>char</code>, <code>string</code>, <code>list</code>, <code>map</code>,
-  <code>function</code> and the name of a <code>bloc</code> or <code>template</code>. Whole numbers in the source become
+  <code>function</code>, <code>channel</code>, <code>pointer</code> (inside <code>unsafe</code>) and the name of a
+  <code>bloc</code> or <code>template</code>. Whole numbers in the source become
   floats where a float is wanted, so <code>let xs: list&lt;float&gt; = [1, 2]</code> holds floats.
 </p>
 
@@ -28,14 +29,15 @@
   <code>max</code> and <code>sum</code> of a <code>list&lt;int&gt;</code> are ints.
 </p>
 
-<h2>Strict mode</h2>
+<h2>Every type known</h2>
 
-<Callout kind="rule" title="# strict">
+<Callout kind="rule" title="strict is the rule">
   <p>
-    A file whose first lines, before any code, include the comment <code># strict</code> is checked harder. Every
-    parameter needs a type, and a value whose type the checker cannot tell is an error where it is used: as an operand, in
-    a condition, as an argument, or as the target of an index or a field read. Writing the type
-    (<code>let y: int = xs[0]</code>) is the way to say what the value is. Comparing with <code>null</code> is allowed.
+    Every type is known when the program is built, and every parameter has a type. A value whose type the checker cannot
+    tell, such as an item of a list of mixed items, is an error where its type matters: as an operand, in a condition,
+    as an argument, or as the target of an index or a field read. Say what it is with <code>as</code>
+    (<code>person[1] as int</code>) or by writing the type where the value is taken (<code>let n: int = recv(ch)</code>).
+    Comparing with <code>null</code> is allowed.
   </p>
 </Callout>
 

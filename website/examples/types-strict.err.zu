@@ -1,5 +1,2 @@
-# strict
-func add(a, b) {
-    return a + b
-}
-print(add(1, 2))
+let person = ["Ann", 30]
+print(person[1] + 1)

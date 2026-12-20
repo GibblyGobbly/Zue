@@ -18,18 +18,16 @@
 {/key}
 
 <style>
-  .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tabs { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--slab); border: 1px solid var(--border); }
   button {
-    font-family: var(--mono);
-    font-weight: 700;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    background: var(--slab);
-    color: var(--ink);
-    border: var(--line) solid var(--ink);
-    padding: 0.4rem 0.9rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: transparent;
+    color: var(--mute);
+    border: 0;
+    border-radius: 999px;
+    padding: 0.35rem 1rem;
   }
-  button:hover { background: var(--ink); color: var(--paper); }
-  button.on { background: var(--blue); color: var(--blue-ink); box-shadow: 4px 4px 0 var(--ink); }
+  button:hover { color: var(--ink); }
+  button.on { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm); }
 </style>

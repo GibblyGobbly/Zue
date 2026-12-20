@@ -1,9 +1,11 @@
 <p align="center">
-  <img src="assets/zue-banner.png" alt="Zue" width="560">
+  <img src="assets/zue-logo.svg" alt="" width="96">
 </p>
 
+<h1 align="center">Zue</h1>
+
 <p align="center">
-  A simple, blazing-fast programming language with JavaScript-like syntax that compiles directly to native machine code.
+  Simple. Fast. Fun. A language that reads like JavaScript and runs as native code.
 </p>
 
 ---
@@ -12,8 +14,9 @@ Zue is a compiled, self-hosted programming language with JavaScript-like syntax.
 written in Zue; it generates LLVM IR, and LLVM's own tools (`opt`, `llc`, `ld.lld`) turn that into native machine code. A finished program is an
 ordinary executable.
 
-- Dynamically typed, with no implicit conversions: integer overflow is an error, and conditions
-  must be booleans.
+- Statically checked: every type is known when the program is built, and every parameter has a
+  type (`func area(w: int, h: int)`). No implicit conversions: convert with `as` (`line as int`),
+  ints and floats never mix, integer overflow is an error, and conditions must be booleans.
 - Closures, modules, `data` / `template` / `bloc` / `box` types, and `unsafe` blocks for manual
   memory with safety rules.
 - How it works inside is described in [docs/architecture.md](docs/architecture.md).

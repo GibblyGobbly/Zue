@@ -1,4 +1,4 @@
-func validate_username(username) {
+func validate_username(username: string) {
     let clean = trim(username)
     if (is_empty(clean)) {
         print("Error: username cannot be empty")

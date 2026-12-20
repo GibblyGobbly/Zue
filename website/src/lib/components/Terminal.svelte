@@ -22,23 +22,20 @@ The original code runs from its recorded output. Use RESET to get it back.</span
 </div>
 
 <style>
-  .term { border: var(--line) solid var(--ink); box-shadow: var(--shadow); background: #0b0b0c; color: #e6f0e6; margin-top: -0.2rem; }
+  .term { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #111318; color: #e3e6ea; }
   .title {
     display: flex;
     align-items: center;
     gap: 0.7rem;
-    background: var(--ink);
-    color: var(--paper);
+    background: #181b21;
+    color: #9aa1ad;
     font-family: var(--mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 0.25rem 0.7rem;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.9rem;
   }
   .dots { display: inline-flex; gap: 4px; }
-  .dots i { width: 9px; height: 9px; background: var(--paper); display: block; }
-  .src { margin-left: auto; color: var(--paper); opacity: 0.8; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a3f4a; display: block; }
+  .src { margin-left: auto; opacity: 0.8; }
   .screen {
     margin: 0;
     padding: 0.8rem 1rem 1rem;

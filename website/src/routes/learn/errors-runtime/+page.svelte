@@ -20,11 +20,10 @@
 
 <Example id="errors-index" shown />
 
-<Callout kind="note" title="why pass()?">
+<Callout kind="note" title="why not at compile time?">
   <p>
-    The compile-time checker proves what it can. In <code>errors-index</code> the list index comes through a function
-    so that the checker cannot see it, and the problem surfaces at run time with the call stack.
-    Runtime-error tests in the Zue repository do the same.
+    The compile-time checker proves types, not values. In <code>errors-index</code> the index is computed by a function
+    at run time, so the problem surfaces when the program runs, with the call stack.
   </p>
 </Callout>
 

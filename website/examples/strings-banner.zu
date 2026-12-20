@@ -1,4 +1,4 @@
-func format_title(text) {
+func format_title(text: string) {
     let upper = to_upper(text)
     let border = repeat("=", len(upper) + 4)
     print(border)
@@ -6,7 +6,7 @@ func format_title(text) {
     print(border)
 }
 
-func censor_text(text, bad_word) {
+func censor_text(text: string, bad_word: string) {
     return replace(text, bad_word, repeat("*", len(bad_word)))
 }
 

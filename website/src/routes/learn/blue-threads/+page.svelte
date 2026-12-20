@@ -31,6 +31,12 @@
   </table>
 </div>
 
+<p>
+  A value that comes from <code>recv</code> or <code>wait</code> was made by code the checker cannot see, so write its
+  type where you take it: <code>let n: int = recv(ch)</code>. It is checked when the program runs. A channel parameter
+  has the type <code>channel</code>.
+</p>
+
 <h2>Start a thread, get its answer</h2>
 
 <Example id="threads-wait" />

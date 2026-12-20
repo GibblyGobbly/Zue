@@ -28,11 +28,11 @@ long as the call happens after that definition has run.
 | `null` | `null` |
 | `[1, 2, 3]` | `list` |
 | `{"key": value}` | `map` |
-| `func(x) { return x }` | `function` |
+| `func(x: int) { return x }` | `function` |
 | builtins such as `len` | `native_function` |
 
-Other values report `file` (from `open`), `bloc`, `box`, `template`, `pointer` (inside
-`unsafe`), and `map` for a `data` value.
+Other values report `file` (from `open`), `channel` (from `channel()`), `bloc`, `box`, `template`,
+`pointer` (inside `unsafe`), and `map` for a `data` value.
 
 `dense_list(n, init)` creates a contiguous float list for vector math (see
 [math](builtins.md#math)); its `type()` is `list`. `data`, `bloc`, `box` and
@@ -132,7 +132,10 @@ Both take any value that may be missing. The `else` branch runs when it is missi
 
 ```javascript
 if (let v = m["key"]) { print(v) } else { print("no key") }
-let f = open("data.txt", "r") else { print("no file"); return }
+let f = open("data.txt", "r") else {
+    print("no file")
+    return
+}
 if (let l = node.left) { walk(l) }
 ```
 
@@ -206,7 +209,7 @@ Operators do no hidden conversions. From loosest to tightest: `or`, `and`, `== !
 
 | Rule | Example | Result |
 |---|---|---|
-| Numbers mix: int with float gives a float | `1 + 1.5` | `2.5` |
+| An int and a float never mix; a number written in the code adapts to the other side | `1 + 1.5`, but `n + f` for an int `n` and a float `f` | `2.5`; `n + f` is an error: write `float(n) + f` |
 | `+` joins two strings only | `"a" + 1` | error: build text with `"a{1}"` or `"a" + to_string(1)` |
 | Other types don't do arithmetic | `null + 1`, `1 + true` | error |
 | Integer overflow is an error, never a wrap-around | `9223372036854775807 + 1` | `integer overflow in '+'` |
@@ -222,7 +225,7 @@ are `true`, and `contains` and `find` use the same rule. An int item never equal
 themselves: two of them are equal when no difference can be found anywhere inside.
 
 Between two lists of numbers, `+ - * /` work element by element and return a dense list:
-`[1, 2] + [3, 4]` gives `d[4.0, 6.0]`: the items are floats even when both lists hold ints.
+`[1, 2] + [3, 4]` gives `[4, 6]`.
 
 ## Lists and maps
 
@@ -393,8 +396,7 @@ Recursion is limited to 100000 nested calls; beyond that the program stops with
 
 ```javascript
 func save(path: string, text: string) {
-    let f = open(path, "w")
-    if (f == null) {
+    let f = open(path, "w") else {
         print("cannot write {path}")
         return null
     }
@@ -441,7 +443,7 @@ balls x = 10
 spin_balls (x < 20) {
     x = x + 1
 }
-grab_balls area(w, h) {
+grab_balls area(w: int, h: int) {
     return w * h
 }
 ```
@@ -565,7 +567,8 @@ a `Type Error` with the line, and the program is not built.
 - A type can be written after a colon on a variable, a parameter or a field: `let xs: list<float> = [1, 2]`,
   `func total(v: list<int>, n: int = 0)`, `template Bag { items: list<int> }`. `list` and `map` take an
   element type in angle brackets and may nest (`map<list<int>>`). The type names are `int`, `float`,
-  `bool`, `char`, `string`, `list`, `map`, `function` and the name of a `bloc` or `template`. A plain
+  `bool`, `char`, `string`, `list`, `map`, `function`, `channel`, `pointer` (inside `unsafe`) and the
+  name of a `bloc` or `template`. A plain
   `list` annotation keeps the items unchecked. Whole numbers in the source become floats where a
   float is wanted, so `let xs: list<float> = [1, 2]` holds floats.
 - A function may write its result type after `->`. Every return must give that type, a function whose

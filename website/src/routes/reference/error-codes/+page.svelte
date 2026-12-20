@@ -20,5 +20,5 @@
 
 <style>
   .lead { max-width: 60ch; font-size: 1.1rem; margin: 0.9rem 0 1.6rem; }
-  tr:target td { background: color-mix(in srgb, var(--blue) 22%, var(--slab)); }
+  tr:target td { background: var(--blue-soft); }
 </style>

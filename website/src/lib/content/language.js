@@ -23,15 +23,16 @@ export const keywords = [
   ['bloc', 'A small immutable value, at most 64 bytes'],
   ['box', 'A byte buffer with an owner: box[16]'],
   ['unsafe', 'A block with manual memory and ten rules'],
+  ['as', 'Convert a value: text as int, n as float, n as string. Exact, or an error'],
   ['and  or  not', 'Logical operators, short-circuit. && || ! are the same'],
   ['true  false  null', 'The boolean and null literals']
 ];
 
 export const operators = [
-  ['Arithmetic', '+ - * / %  and unary -', 'Int with int stays int; any float makes a float. / truncates toward zero for ints. % takes the sign of the left side'],
+  ['Arithmetic', '+ - * / %  and unary -', 'Both sides have the same type: an int and a float never mix (a number written in the code adapts). / truncates toward zero for ints. % takes the sign of the left side'],
   ['Power', '**', 'Same as pow. Right-associative: 2 ** 3 ** 2 is 512. An int to a negative int power is an Argument Error'],
   ['Bitwise', '& | ^ << >> ~', 'Ints only. Tighter than comparisons, unlike C. A shift count is 0 to 63'],
-  ['Comparison', '== != < <= > >=', '== and != need the same kind of value (1 == 1.0 is true). null compares with anything. Two lists or maps are equal only when they are the same object'],
+  ['Comparison', '== != < <= > >=', '== and != need the same kind of value (1 == 1.0 is true). null compares with anything. Two lists or maps are equal when they hold equal items'],
   ['Logical', 'and / &&  or / ||  not / !', 'Operands must be booleans'],
   ['Assignment', '= += -= *= /= %= ++ --', 'x++ gives the old value, ++x the new one'],
   ['Slice and index', 'x[i]  x[a:b]  x.name', 'Slices count from 0 and include both ends. Negative indexes count from the end; negative slice positions are errors']

@@ -1,4 +1,4 @@
-func down(n) {
+func down(n: int) {
     return down(n + 1)
 }
 down(0)

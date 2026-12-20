@@ -1,0 +1,7 @@
+let line = input("how many? ")
+let n = line as int
+print(n + 1)
+print(n as string + "!")
+print("2.5" as float * 2.0)
+print(int(4.0), float(5))
+print(code('A'), char(66))
