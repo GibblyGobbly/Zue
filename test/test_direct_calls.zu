@@ -24,6 +24,7 @@ func b(x: int) { return x + 100 }
 print(a(1))
 a = b
 print(a(1))
+# test: no-strict
 # CASE a function name reassigned from inside a function
 func f(x: int) { return x + 1 }
 func g(x: int) { return x * 10 }
@@ -31,6 +32,7 @@ func swap() { f = g }
 print(f(2))
 swap()
 print(f(2))
+# test: no-strict
 # CASE a function defined twice uses the second one
 func f(x) { return x + 1 }
 print(f(1))
@@ -86,6 +88,7 @@ let g = fib
 print(g(15))
 func apply(f: function, v: int) { return f(v) }
 print(apply(fib, 12))
+# test: no-strict
 # CASE deep recursion inside the limit
 func f(n: int) {
     if (n == 0) { return 0 }
@@ -144,7 +147,7 @@ func pw(x: float, n: int) {
 print(pw(2.0, 10))
 # CASE a parameter captured by a closure
 func f(n: int) {
-    let g = func() { return n }
+    func g() { return n }
     let r: int = g()
     return r + 1
 }

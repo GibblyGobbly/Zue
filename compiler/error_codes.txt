@@ -304,8 +304,8 @@ title: A value's type is not known
 match: strict mode
 text: Every type is known when the program is built. A value whose type the checker cannot work out
     (an item of a list of mixed items, a value from recv, wait or load, the result of a function value)
-    must be given a type or converted where it is used, and the parameters of a function value (func
-    without a name) need types.
+    must be given a type or converted where it is used. The parameters of a function need types when
+    the compiler cannot see what it is called with, as when it is given to one of your functions.
 example:
     let xs = [1, "two"]
     let y = xs[0] + 1
@@ -365,6 +365,16 @@ example:
     wait(spawn(add, 1))
 fix: Pass the value to spawn as an argument, send it through a channel, or return the result and read
     it with wait.
+
+== E0214
+title: A function is put in a variable
+match: a function cannot be put in a variable
+text: A function has one name, the one it is declared with. It is called by that name, and it can be given
+    to another function or returned by one, but no variable is set to it, so a reader and the compiler
+    always know which function a name means.
+example:
+    let double = func(x: int) { return x * 2 }
+fix: Declare the function with its name: func double(x: int) { return x * 2 }.
 
 == E0301
 title: A name is not defined

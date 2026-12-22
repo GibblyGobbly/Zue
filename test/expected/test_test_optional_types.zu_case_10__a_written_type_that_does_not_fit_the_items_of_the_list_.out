@@ -1,0 +1,9 @@
+Type Error [E0202] in /tmp/zue_test_case.zu at line 2:
+  func() argument 1 must be an int, got string
+
+   2 | print(map(["a"], func(x: int) { return x }))
+     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^- parameter 'x' is int
+     |                  |
+     |                  expected int, found string
+
+Hint: Convert text to a number with s as int or s as float

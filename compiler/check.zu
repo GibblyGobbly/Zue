@@ -41,6 +41,10 @@ let GENERIC = 0
 # type of a value and reach the check the runtime makes itself. It is not part of the language.
 export const NO_STRICT = [false]
 
+# zue --typed-params, for the compiler's own source (make passes it): a parameter of a named function
+# without a type is an error. In other programs the type may be left out, and each call is checked.
+export const TYPED_PARAMS = [false]
+
 # zue check --list-types: for each list that starts empty (let xs = []), the types of the values appended
 # to it, so that a tool can write the element type: "file:line" -> the list's name and the types.
 export const LIST_TYPES_ON = [false]
@@ -165,7 +169,7 @@ let INPROG: map<bool> = {}
 
 # The function bodies being checked, innermost last: the function's name and argument types, the line of
 # the call, the place of the body, and the file of the call.
-template Call { name: string, types: list<string>, line: int, body: string, file: string }
+template Call { name: string, types: list<string>, line: int, body: string, file: string, at: Span, untyped: bool, params: list<string>, written: bool }
 let CALLS: list<Call> = []
 let RETS: list<list<string>> = []
 
@@ -1056,7 +1060,34 @@ func fail_at(span: Span, msg: string, kind: string = "Type Error") -> Diag {
         diag_trace(d, "  in {c.name}({join(c.types, sep)}), called at {at}")
         i -= 1
     }
+    label_untyped_call(d)
     return d
+}
+
+# An error in the body of a function with untyped parameters comes from the types a call gives them, so the
+# call is marked too, with those types: the innermost such call that is in the same file as the error.
+func label_untyped_call(d: Diag) {
+    let i = len(CALLS) - 1
+    while (i >= 0) {
+        let c = CALLS[i]
+        if (c.untyped and c.line != 0 and c.file == ST.src_file) {
+            let parts: list<string> = []
+            for (let j = 0; j < len(c.params); j++) {
+                let t = c.types[j]
+                if (t == "any") {
+                    t = "a value of unknown type"
+                }
+                append(parts, "{c.params[j]}: {t}")
+            }
+            if (c.written) {
+                diag_label(d, c.at, "called with {join(parts, ", ")}")
+            } else {
+                diag_label(d, c.at, "this call gives {join(parts, ", ")}")
+            }
+            return null
+        }
+        i -= 1
+    }
 }
 
 func fail_node(n: Node, msg: string) -> Diag {
@@ -1744,49 +1775,96 @@ func fn_value_error(n: Node, fn: Node, why: string) {
     diag_hint(d, "A function called by its name is checked for the types of each call; one passed around as a value is not")
 }
 
-# map(xs, f), filter(xs, f), reduce(xs, f, init) and spawn(f, args...) with a named function f: f is
-# checked for the types it will be called with, as a direct call is.
-func ck_fn_value_call(n: Node, name: string, argtypes: list<string>) {
-    let fi = fn_arg_index(name)
-    if (fi < 0 or fi >= len(n.args) or n.args[fi].k != "id") {
-        return null
-    }
-    let a = n.args[fi]
-    let fn = named_fn(a.name)
-    if (fn == null) {
-        return null
-    }
+# The types map(xs, f), filter(xs, f), reduce(xs, f, init) and spawn(f, args...) call f with.
+func fn_value_types(name: string, argtypes: list<string>) -> list<string> {
     let types: list<string> = []
     if (name == "spawn") {
         for (let i = 1; i < len(argtypes); i++) {
             append(types, settle(argtypes[i]))
         }
-    } else {
-        let el = elem_of(argtypes[0])
-        if (kind_of(argtypes[0]) != "list" or el == null) {
-            el = "any"
-        }
-        if (name == "reduce" and len(argtypes) == 3) {
-            append(types, settle(argtypes[2]))
-        }
-        append(types, el)
+        return types
     }
-    if (contains(types, "any")) {
-        if (strict_on() and untyped_param(fn) != "") {
+    let el = elem_of(argtypes[0])
+    if (kind_of(argtypes[0]) != "list" or el == null) {
+        el = "any"
+    }
+    if (name == "reduce" and len(argtypes) == 3) {
+        append(types, settle(argtypes[2]))
+    }
+    append(types, el)
+    return types
+}
+
+# Whether argument fi of a call of builtin name is a function written there whose parameter types follow
+# from the other arguments: it is checked after them (see ck_fn_value_call).
+func fn_written_in_call(n: Node, name: string, fi: int) -> bool {
+    return fi > 0 and fi < len(n.args) and n.args[fi].k == "func"
+}
+
+# map, filter, reduce and spawn with a named function or a function written in the call: it is checked for
+# the types it will be called with, as a direct call is. Returns the type of its result, "any" when it is
+# not known.
+func ck_fn_value_call(n: Node, name: string, argtypes: list<string>) -> string {
+    let fi = fn_arg_index(name)
+    if (fi < 0 or fi >= len(n.args)) {
+        return "any"
+    }
+    let a = n.args[fi]
+    let written = fn_written_in_call(n, name, fi)
+    if (not written and a.k != "id") {
+        return "any"
+    }
+    let fn = a
+    if (not written) {
+        fn = named_fn(a.name)
+    }
+    if (fn == null) {
+        return "any"
+    }
+    let types = fn_value_types(name, argtypes)
+    if (contains(types, "any") or contains(types, "null") or contains(types, "unset")) {
+        if (written) {
+            ck_expr(a)
+        } else if (contains(types, "any") and strict_on() and untyped_param(fn) != "") {
             fn_value_error(a, fn, "the types it is called with are not known here")
         }
-        return null
+        return "any"
     }
-    let fidx = fn_index(a.name)
+    let fidx = len(SCOPES) - 1
     let home: CkFile = null
-    if (home_index(a.name) == fidx) {
-        home = SCOPES[fidx].homes[a.name]
+    let shown = "func"
+    if (written) {
+        # reports what is wrong whatever the types are; the call below reports the rest
+        GENERIC += 1
+        ck_expr(a)
+        GENERIC -= 1
+    } else {
+        shown = a.name
+        fidx = fn_index(a.name)
+        if (home_index(a.name) == fidx) {
+            home = SCOPES[fidx].homes[a.name]
+        }
     }
     let nodes: list<Node> = []
     for (let t in types) {
         append(nodes, a)
     }
-    ck_user_call(a.name, fn, fidx, types, mk_call(node_token(a), node_token(a), a, nodes, node_span(a)), home, true)
+    return ck_user_call(shown, fn, fidx, types, mk_call(node_token(a), node_token(a), a, nodes, node_span(a)), home, true)
+}
+
+# The type of map(xs, f) and reduce(xs, f, init) when f gives a result of type r, or null to keep the type
+# the builtin's signature gives.
+func fn_value_result(name: string, argtypes: list<string>, r: string) {
+    if (name == "map") {
+        let el = common_elem([r])
+        if (el != null) {
+            return "list<{el}>"
+        }
+    }
+    if (name == "reduce" and len(argtypes) == 3 and r != "any" and settle(argtypes[2]) == r) {
+        return r
+    }
+    return null
 }
 
 func ck_call(n: Node) -> string {
@@ -1796,9 +1874,17 @@ func ck_call(n: Node) -> string {
             FN_ARG_OK[node_key(n.args[fi])] = true
         }
     }
-    let argtypes = []
-    for (let a in n.args) {
-        append(argtypes, ck_expr(a))
+    let argtypes: list<string> = []
+    let late = -1
+    if (n.callee.k == "id" and lookup(n.callee.name) == null and fn_written_in_call(n, n.callee.name, fn_arg_index(n.callee.name))) {
+        late = fn_arg_index(n.callee.name)
+    }
+    for (let i = 0; i < len(n.args); i++) {
+        if (i == late) {
+            append(argtypes, "function")
+        } else {
+            append(argtypes, ck_expr(n.args[i]))
+        }
     }
     if (n.callee.k != "id") {
         ck_expr(n.callee)
@@ -1836,8 +1922,13 @@ func ck_call(n: Node) -> string {
         if (name == "spawn" and len(n.args) > 0) {
             note_spawn(n, argtypes[0])
         }
-        ck_fn_value_call(n, name, argtypes)
-        return ck_builtin(n, name, argtypes)
+        let fr = ck_fn_value_call(n, name, argtypes)
+        let bt = ck_builtin(n, name, argtypes)
+        let vt = fn_value_result(name, argtypes, fr)
+        if (vt != null) {
+            return vt
+        }
+        return bt
     }
     return "any"
 }
@@ -2056,7 +2147,6 @@ func param_span(fn: Node, i: int) -> Span {
 
 func ck_user_call(name: string, fn: Node, idx: int, argtypes: list<string>, call: Node, home: CkFile = null, fixed: bool = false) -> string {
     let argnodes = call.args
-    let line = call.line
     let np = len(fn.params)
     let required = 0
     for (let d in fn.defaults) {
@@ -2132,6 +2222,10 @@ func ck_user_call(name: string, fn: Node, idx: int, argtypes: list<string>, call
     if (home != null) {
         mkey = "{home.canon}:{mkey}"
     }
+    if (fn.name == null) {
+        # a function written in a call has no name of its own: its place tells it from the others
+        mkey = "{node_key(fn)}:{mkey}"
+    }
     # A check made while strict mode is silent (GENERIC) does not stand for one that reports.
     if (GENERIC > 0) {
         mkey = "{mkey}|generic"
@@ -2165,7 +2259,7 @@ func ck_user_call(name: string, fn: Node, idx: int, argtypes: list<string>, call
     if (selfcall) {
         GENERIC += 1
     }
-    let rets1 = check_body(name, fn, idx, types, line, home)
+    let rets1 = check_body(name, fn, idx, types, call, home)
     if (selfcall) {
         GENERIC -= 1
     }
@@ -2174,7 +2268,7 @@ func ck_user_call(name: string, fn: Node, idx: int, argtypes: list<string>, call
         result = sig_annot(fn.rtype, span_or(fn.rspan, fn), home)
     }
     if (map_has(RECURSIVE, mkey) and not is_scalar(result)) {
-        result = try_assume(name, fn, idx, types, line, mkey, rets1, result, home)
+        result = try_assume(name, fn, idx, types, call, mkey, rets1, result, home)
     }
     if (selfcall and reporting) {
         # the calls to itself have the settled type, or else the type of the returns that do not recurse,
@@ -2186,7 +2280,7 @@ func ck_user_call(name: string, fn: Node, idx: int, argtypes: list<string>, call
         if (assumed != null and assumed != "any") {
             ASSUME[mkey] = assumed
         }
-        check_body(name, fn, idx, types, line, home)
+        check_body(name, fn, idx, types, call, home)
         map_delete(ASSUME, mkey)
     }
     MEMO[mkey] = result
@@ -2403,7 +2497,7 @@ func is_scalar(t: string) -> bool {
 }
 
 # Checks the body of fn with its parameters bound to types, and returns the types of its return statements.
-func check_body(name: string, fn: Node, idx: int, types: list<string>, line: int, home: CkFile = null) -> list<string> {
+func check_body(name: string, fn: Node, idx: int, types: list<string>, call: Node, home: CkFile = null) -> list<string> {
     let caller_file = ST.src_file
     let saved = SCOPES
     let saved_ctx: FileState = null
@@ -2427,7 +2521,12 @@ func check_body(name: string, fn: Node, idx: int, types: list<string>, line: int
     if (not contains(BODY_SIGS[body], key)) {
         append(BODY_SIGS[body], key)
     }
-    append(CALLS, Call(name, types, line, body, caller_file))
+    # a function written in a call is marked at its parameters, not over its whole body
+    let at = node_span(call)
+    if (fn.name == null) {
+        at = param_span(fn, 0)
+    }
+    append(CALLS, Call(name, types, call.line, body, caller_file, at, untyped_param(fn) != "", fn.params, fn.name == null))
     let none: list<string> = []
     append(RETS, none)
     push_result_type(fn)
@@ -2528,7 +2627,7 @@ func without_any(rets: list<string>) -> list<string> {
 
 # The second pass of a recursive function: checks the body again with the recursive calls typed as the
 # type its other returns have. Returns that type if every return has it, else first (the first pass).
-func try_assume(name: string, fn: Node, idx: int, types: list<string>, line: int, mkey: string, rets1: list<string>, first: string, home: CkFile = null) -> string {
+func try_assume(name: string, fn: Node, idx: int, types: list<string>, call: Node, mkey: string, rets1: list<string>, first: string, home: CkFile = null) -> string {
     let cand = common_scalar(rets1)
     if (cand == null) {
         return first
@@ -2538,7 +2637,7 @@ func try_assume(name: string, fn: Node, idx: int, types: list<string>, line: int
     ASSUME[mkey] = cand
     QUIET += 1
     let hits = QUIET_HITS
-    let rets = check_body(name, fn, idx, types, line, home)
+    let rets = check_body(name, fn, idx, types, call, home)
     QUIET -= 1
     map_delete(ASSUME, mkey)
     if (QUIET_HITS == hits and join_returns(rets) == cand) {
@@ -2590,14 +2689,18 @@ func ck_func(n: Node) {
         }
         if (n.ptypes == null or n.ptypes[i] == "") {
             untyped = true
-            if (strict_on()) {
+            if (strict_on() and (n.name == null or TYPED_PARAMS[0])) {
                 let who = "this function value"
                 if (n.name != null) {
                     who = "{n.name}()"
                 }
                 let d = fail_at(span_or(param_span(n, i), n), "strict mode: parameter '{n.params[i]}' of {who} needs a type, for example {n.params[i]}: int")
                 diag_text(d, "needs a type")
-                diag_hint(d, "Every parameter has a type; a variable takes the type of its first value")
+                if (n.name == null) {
+                    diag_hint(d, "What calls a function without a name is not always known, so its parameters need types")
+                } else {
+                    diag_hint(d, "The compiler's own source writes the type of every parameter")
+                }
             }
         }
     }
@@ -2859,7 +2962,43 @@ func ck_cond(e: Node, what: string) {
     }
 }
 
+# A function is not put in a variable: func name(...) declares it, and it can be given to another function
+# or returned. e is the value of a let or an assignment to name. Returns true when it is a function.
+func ck_function_value(e: Node, name: string) -> bool {
+    if (NO_STRICT[0]) {
+        return false
+    }
+    if (e.k == "func") {
+        let d = fail_node(e, "a function cannot be put in a variable")
+        diag_text(d, "this is a function")
+        diag_hint(d, "Declare it with its name: func {name}({join(e.params, ", ")}) \{ ... }")
+        # its body is checked for proven errors only: declared with a name, its parameters may have no types
+        GENERIC += 1
+        ck_expr(e)
+        GENERIC -= 1
+        return true
+    }
+    if (e.k != "id" or e.name == "null") {
+        return false
+    }
+    let t = lookup(e.name)
+    if (t == "function" or (t == null and map_has(BUILTIN_NAMES, e.name))) {
+        let d = fail_node(e, "a function cannot be put in a variable")
+        diag_text(d, "{e.name} is a function")
+        if (t == null) {
+            diag_hint(d, "Call {e.name}() by its name")
+        } else {
+            diag_hint(d, "Call {e.name}() by its name, or give it to a function as an argument")
+        }
+        return true
+    }
+    return false
+}
+
 func ck_assign(n: Node) {
+    if (ck_function_value(n.e, n.name)) {
+        return null
+    }
     let et = ck_expr(n.e)
     let s = scope_of(n.name)
     if (s == null) {
@@ -2938,7 +3077,11 @@ func ck_stmt(n: Node) {
             ck_block(n.orelse)
             pop_scope()
         }
-        if (n.type != null) {
+        if (n.init != null and ck_function_value(n.init, n.name)) {
+            # a use of the variable is not reported again as unknown
+            BAD_IMPORTS[n.name] = true
+            declare(n.name, "any", node_span(n.init))
+        } else if (n.type != null) {
             ck_typed_let(n)
         } else if (n.init == null) {
             declare(n.name, "unset")

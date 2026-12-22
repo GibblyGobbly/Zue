@@ -1,7 +1,7 @@
-Type Error [E0208] in /tmp/zue_test_case.zu at line 2:
+Type Error [E0208] in /tmp/zue_test_case.zu at line 5:
   strict mode: parameter 'x' of this function value needs a type, for example x: int
 
-   2 | let f = func(x) {
-     |              ^ needs a type
+   5 | apply(func(x) { return x })
+     |            ^ needs a type
 
-Hint: Every parameter has a type; a variable takes the type of its first value
+Hint: What calls a function without a name is not always known, so its parameters need types

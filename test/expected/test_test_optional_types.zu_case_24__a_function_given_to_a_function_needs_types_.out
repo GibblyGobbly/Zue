@@ -1,0 +1,7 @@
+Type Error [E0208] in /tmp/zue_test_case.zu at line 2:
+  strict mode: parameter 'x' of this function value needs a type, for example x: int
+
+   2 | apply(func(x) { return x })
+     |            ^ needs a type
+
+Hint: What calls a function without a name is not always known, so its parameters need types

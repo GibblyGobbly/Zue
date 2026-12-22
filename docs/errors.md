@@ -138,6 +138,7 @@ example to be sure it causes the error it claims to.
 | `E0211` | A call or value cannot be used this way |
 | `E0212` | A function does not return its written result type |
 | `E0213` | A blue thread uses something of another thread |
+| `E0214` | A function is put in a variable |
 | `E0301` | A name is not defined |
 | `E0302` | An import cannot be resolved |
 | `E0401` | An index or slice is outside its list or string |

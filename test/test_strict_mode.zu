@@ -27,9 +27,10 @@ let xs = [1, "two"]
 print(add(xs[0], 2))
 # CASE an untyped parameter of a function value
 # strict
-let f = func(x) {
-    return x
+func apply(f: function) {
+    return f(1)
 }
+apply(func(x) { return x })
 # CASE a value of unknown type in arithmetic
 # strict
 let xs = [1, "two"]

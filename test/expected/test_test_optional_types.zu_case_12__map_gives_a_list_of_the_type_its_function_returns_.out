@@ -1,0 +1,8 @@
+Type Error [E0204] in /tmp/zue_test_case.zu at line 2:
+  cannot assign list<int> to 's', which is list<string>
+
+   2 | let s: list<string> = map([1, 2], same)
+     |        ------------   ^^^^^^^^^^^^^^^^^ this is list<int>
+     |        |
+     |        's' is declared list<string>
+

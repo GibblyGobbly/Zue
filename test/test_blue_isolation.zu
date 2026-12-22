@@ -127,7 +127,7 @@ print(wait(spawn(top, "a")))
 # CASE spawn needs a named top-level function
 let f = func(n: int) -> int { return n }
 wait(spawn(f, 1))
-
+# test: no-strict
 # CASE a function declared inside another cannot be spawned
 func outer() -> thread {
     func inner(n: int) -> int {

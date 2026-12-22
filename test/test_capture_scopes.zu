@@ -79,7 +79,7 @@ func outer() -> int {
     let x = 1
     func inner() -> int {
         let x = 20
-        let add = func(d: int) -> int {
+        func add(d: int) -> int {
             x += d
             return x
         }

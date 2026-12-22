@@ -177,7 +177,7 @@ unsafe {
 }
 # CASE a pointer assigned to a captured variable
 let keep = null
-let set = func(v: pointer) {
+func set(v: pointer) {
     keep = v
 }
 unsafe {

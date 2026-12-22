@@ -313,7 +313,9 @@ func greet(name: string, greeting: string = "Hello") {    # default parameter
     return "{greeting}, {name}"
 }
 
-let inc = func(x: int) { return x + 1 }   # anonymous function: its parameters have types
+func add(a, b) {                          # types may be left out: each call is checked
+    return a + b
+}
 
 func make_counter() {                     # closure
     let count = 0
@@ -324,17 +326,27 @@ func make_counter() {                     # closure
 }
 ```
 
-A default value may use the parameters before it: `func f(a: int, b: int = a * 10)` gives `f(2)` the value
-`22`, because `b` is `20` for `a` of `2`. The default is worked out at each call that leaves the argument out.
+A default value may use the parameters before it: with `func f(a: int, b: int = a * 10)`, the
+call `f(2)` has `b` equal to `20`. The default is worked out at each call that leaves the argument out.
 
-Functions are values: pass them, return them, and store them in lists. A function without
-`return` gives `null`. Calling with the wrong number of arguments is an `Argument Error`
+The types of parameters are optional, and so is the result type after `->`. Without them the compiler checks
+the function for the types of each call: `add(1, 2)` is an int, `add("a", "b")` is a string, and `add(1, "b")`
+is an error before the program runs. See [Strict mode](#strict-mode-every-type-known).
+
+A function can be given to another function, returned, and kept in a list or a field. It is not put in a
+variable: `let f = func(x) { ... }`, `let g = add` and `add = other` are a `Type Error` (E0214). Declare it with
+its name, `func f(x) { ... }`. A variable may hold the function a call returned: `let next = make_counter()`.
+
+A function without `return` gives `null`. Calling with the wrong number of arguments is an `Argument Error`
 (`f() expects 1 argument, but got 2`). `map`, `filter` and `reduce` take functions:
 
 ```javascript
-let doubled = map([1, 2, 3], func(x: int) { return x * 2 })
-let total: int = reduce(doubled, func(acc: int, x: int) { return acc + x }, 0)
+let doubled = map([1, 2, 3], func(x) { return x * 2 })
+let total = reduce(doubled, func(acc, x) { return acc + x }, 0)
 ```
+
+A function written in such a call takes its types from the list, so it needs none, and the result has a
+type too: `doubled` is a `list<int>` and `total` an int.
 
 ### Named arguments
 
@@ -429,9 +441,8 @@ print("a")               # one line
 let name = input("Name: ")
 ```
 
-`print` and `input` are builtins, not values. `let p = print` is a `Type Error` (the type of `p` is not
-known), and so is passing `print` to a function, as in `map(xs, print)`. Call them directly: `print(x)`
-and `input("name? ")`. When
+`print` and `input` are called by their names. `let p = print` is a `Type Error`, as for every function, and
+so is giving `print` to a function. When
 `print` receives several arguments, it prints each one on its own line. Use interpolation for one-line output:
 `print("{a} {b}")`. `input(prompt)` writes the prompt and returns one line from standard
 input without the newline, or `""` at end of input.
@@ -519,8 +530,8 @@ a `Type Error` with the line, and the program is not built.
   `pow(int, int)` or `pow(float, float)`, `len(5)`, `append(5, 1)` and `trim()` are errors. Text builtins
   that take a string also take a char where the runtime does (`split(s, ',')`, `to_upper('a')`).
   `print`, `spawn` and the builtins of `unsafe` code are checked in their own way.
-- Every parameter of a function has a type (see Strict mode below), and each call is checked against
-  them: `area(2, "a")` with `func area(w: int, h: int)` is an error at the call. The type of a call is the type
+- Each call of a function is checked against the types of its parameters, or, where they are left out, the
+  body is checked for the types of the call (see Strict mode below): `area(2, "a")` with `func area(w: int, h: int)` is an error at the call. The type of a call is the type
   its `return` statements give, with `null` added when the body can end without a return; a recursive
   call needs a base case that returns first. A name that is assigned anywhere (`g = h`) or hidden by a
   parameter or local of the same name is not checked against the function's body.
@@ -540,13 +551,16 @@ a `Type Error` with the line, and the program is not built.
 - A function declared inside another is checked for each call of its parent, with the types it takes
   from that call.
 - A named function given to `map`, `filter`, `reduce` or `spawn` is checked for the types it will be
-  called with: `map(["a"], dbl)` with `func dbl(x: int) { return x * 2 }` is an error. Used as a value anywhere
-  else (`let h = add`, `apply(add, 1)`, `g = h`), its parameters need types, as a `func` value's do.
+  called with: `map(["a"], dbl)` with `func dbl(x: int) { return x * 2 }` is an error. A function
+  written in the call of `map`, `filter` or `reduce` is checked the same way. `map` gives a list of what the
+  function returns, and `reduce` has the type of its start value when the function returns that type.
+  Given to one of your own functions (`apply(add, 1)`), a function needs types for its parameters: the
+  compiler does not follow what `apply` calls it with.
 - A list that starts empty takes the type of the first value appended to it: after `let xs = []` and
   `append(xs, 1)`, `xs` is a `list<int>`. A value of another type appended or stored later makes it a list
   of mixed items. Write the type (`let xs: list<int> = []`) to have such a value rejected instead.
 - A test of `type(x)` against a name, when the type of `x` is known, leaves out the branch that cannot run
-  (an untyped parameter, with `zue --no-strict`):
+  (a parameter without a type):
   a function with `if (type(x) == "string") { return "text" }` called with a list does not count that
   return. When the branch that runs always returns, the rest of the block is left out too:
 
@@ -653,7 +667,6 @@ value is taken:
 | A value from a channel or a thread | `let n: int = recv(ch)`, `let total: int = wait(t)` |
 | A value loaded from memory | `let v: int = load(p)`, or `load(p) as int` |
 | The result of calling a function value | `let r: string = f(1)` |
-| The result of `reduce` | `let sum: int = reduce(xs, add, 0)` |
 
 ```javascript
 let person = ["Ann", 30]
@@ -670,21 +683,55 @@ Output of the first `print`:
 A written type on a `let` is checked when the program runs where the value comes from code the checker
 cannot see: `let n: int = recv(ch)` stops with a precise error if the value is not an int, and
 `let xs: list<int> = recv(ch)` checks every item (`variable 'xs' must be a list<int>, got a list holding
-string`). The typed parameters of a function called through a value (a `func` value, or a named function
-stored in a variable or reassigned) are checked the same way when it is called. A value whose type the
+string`). The typed parameters of a function called through a value (a parameter, a list item, or the result of a
+call) are checked the same way when it is called. A value whose type the
 checker proves is never checked again. A value of unknown type returned from a function with a result
 type needs `as`, as an assignment does.
 
-Every parameter has a type, in a named function and in a function value alike. A parameter without one
-is an error:
+The type of a parameter may be written or left out. Left out, it is the type each call gives, and the body is
+checked for it:
 
 ```javascript
-func twice(x) {        # error: parameter 'x' of twice() needs a type, for example x: int
-    return x + x
+func add(a, b) {
+    return a + b
 }
+print(add(1, 2) + 1)
+print(add("x", "y") + "z")
 ```
 
-A call with a wrong type stops the build, and the error shows the parameter and the argument:
+Output:
+
+```
+4
+xyz
+```
+
+An error in the body marks the call that caused it, with the types it gives. With `print(add(1, "x"))` on line 4:
+
+```
+Type Error [E0201] in add.zu at line 2:
+  cannot use '+' on int and string
+  in add(int, string), called at line 4
+
+   2 |     return a + b
+     |            - ^ - string
+     |            |
+     |            int
+   3 | }
+   4 | print(add(1, "x"))
+     |       ----------- this call gives a: int, b: string
+
+Hint: '+' joins two strings. Build text with interpolation, "{x} and {y}", or convert with x as string
+```
+
+| Function | Types of its parameters |
+|---|---|
+| Declared with a name and called by it | Optional. A function nothing calls is checked only for errors that do not depend on them |
+| Written in, or named in, a call of `map`, `filter` or `reduce`, when the item type of the list is known; named in `spawn` | Optional |
+| Given to one of your own functions, returned, or kept in a list or a field | Needed: what calls it is not followed |
+
+A written type is a promise the call must keep. A wrong one stops the build, and the error shows the
+parameter and the argument:
 
 ```javascript
 func area(w: int, h: int) {
@@ -724,9 +771,6 @@ Output:
 2
 ac
 ```
-
-With `zue --no-strict` a parameter of a named function may stay untyped; its body is then checked for the
-argument types of each call (`in twice(string), called at line 5`).
 
 ### Raw values
 

@@ -12,13 +12,14 @@
 
 
 
-<h2>Definitions, defaults, anonymous functions</h2>
+<h2>Definitions, defaults, types</h2>
 
 <Example id="func-basics" />
 
 <p>
-  Every parameter has a type, written after a colon, in a named function and in a function value alike. A call with the
-  wrong type stops the build, and the error shows both the parameter and the argument:
+  The type of a parameter is written after a colon, or left out. Without a type, the function is checked for the types
+  each call gives it. A function is declared with its name; it is not put in a variable. A call with the wrong type stops
+  the build, and the error shows both the parameter and the argument:
 </p>
 
 <Example id="func-types-wrong" shown />

@@ -1,0 +1,7 @@
+Type Error [E0214] in /tmp/zue_test_case.zu at line 3:
+  a function cannot be put in a variable
+
+   3 | one = two
+     |       ^^^ two is a function
+
+Hint: Call two() by its name, or give it to a function as an argument

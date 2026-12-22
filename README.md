@@ -20,8 +20,8 @@ Zue is a compiled, self-hosted programming language with JavaScript-like syntax.
 written in Zue; it generates LLVM IR, and LLVM's own tools (`opt`, `llc`, `ld.lld`) turn that into native machine code. A finished program is an
 ordinary executable.
 
-- Statically checked: every type is known when the program is built, and every parameter has a
-  type (`func area(w: int, h: int)`). No implicit conversions: convert with `as` (`line as int`),
+- Statically checked: every type is known when the program is built, whether you write it
+  (`func area(w: int, h: int)`) or leave it out (`func add(a, b)`). No implicit conversions: convert with `as` (`line as int`),
   ints and floats never mix, integer overflow is an error, and conditions must be booleans.
 - Closures, modules, `data` / `template` / `bloc` / `box` types, and `unsafe` blocks for manual
   memory with safety rules.
@@ -158,7 +158,8 @@ print(k)
 
 ### Functions
 
-Parameters can have default values. A function is a value and can be passed around.
+Parameters can have default values. Their types are optional. A function can be given to
+another function.
 
 ```javascript
 func greet(name: string, greeting: string = "Hello") {

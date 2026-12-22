@@ -138,7 +138,7 @@ func apply_twice(fn: function, value: int) {
     return fn(fn(value))
 }
 
-let inc = func(x: int) {
+func inc(x: int) {
     return x + 1
 }
 

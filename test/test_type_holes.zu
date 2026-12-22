@@ -130,7 +130,8 @@ print(len(T(1, 2)))
 func add(a, b) {
     return a + b
 }
-let h = add
+func apply(f: function) { return f(1, 2) }
+apply(add)
 # CASE a named function given to map is checked for the items of the list
 func dbl(x: string) {
     return x * 2
@@ -160,8 +161,8 @@ let r: int = wait(spawn(work, 41))
 func g(x: string) {
     return x
 }
-let k = g
-print(r, k("ok"))
+func call(f: function) -> string { return f("ok") as string }
+print(r, call(g))
 # CASE a written type on a value from a channel is checked when the program runs
 let ch = channel(2)
 send(ch, 5)
@@ -177,6 +178,7 @@ let f = func(x: string) {
 }
 print(f("fine"))
 print(f(5))
+# test: no-strict
 # CASE a typed parameter of a named function used as a value is checked when the program runs
 func g(x: string) {
     return x
@@ -184,6 +186,7 @@ func g(x: string) {
 let h = g
 print(h("fine"))
 print(h(5))
+# test: no-strict
 # CASE a value of unknown type returned from a typed function needs as
 let person = ["Ann", 30]
 func f() -> int {
@@ -200,7 +203,7 @@ let xs: list<int> = recv(ch)
 let m: map<list<int>> = recv(ch)
 let p: P = recv(ch)
 let s: string = recv(ch)
-let count = func(v: list<float>) {
+func count(v: list<float>) {
     return len(v)
 }
 print(xs, m, p.x, s, count(dense_list(3, 1.0)))

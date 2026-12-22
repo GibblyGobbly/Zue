@@ -355,6 +355,9 @@ func lv_code_for(msg) {
     if (strstr(msg, cstr("spawn() needs the name")) != 0) {
         return cstr("E0213")
     }
+    if (strstr(msg, cstr("a function cannot be put in a variable")) != 0) {
+        return cstr("E0214")
+    }
     if (strstr(msg, cstr("is not defined")) != 0) {
         return cstr("E0301")
     }

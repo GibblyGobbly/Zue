@@ -33,7 +33,7 @@
 
 <Callout kind="rule" title="strict is the rule">
   <p>
-    Every type is known when the program is built, and every parameter has a type. A value whose type the checker cannot
+    Every type is known when the program is built, written or worked out from each call. A value whose type the checker cannot
     tell, such as an item of a list of mixed items, is an error where its type matters: as an operand, in a condition,
     as an argument, or as the target of an index or a field read. Say what it is with <code>as</code>
     (<code>person[1] as int</code>) or by writing the type where the value is taken (<code>let n: int = recv(ch)</code>).

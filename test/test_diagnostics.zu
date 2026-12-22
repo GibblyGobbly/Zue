@@ -165,9 +165,10 @@ for (let i = 0; i < 3; i++) {
 }
 # CASE typed function parameters in strict mode
 # strict
-let add = func(a, b) {
-    return a + b
+func apply(f: function) {
+    return f(1, 2)
 }
+apply(func(a, b) { return a + b })
 # CASE errors in two functions are both reported
 func one() {
     return 1 + "a"

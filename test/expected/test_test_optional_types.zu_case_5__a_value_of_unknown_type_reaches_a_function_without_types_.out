@@ -1,0 +1,10 @@
+Type Error [E0208] in /tmp/zue_test_case.zu at line 1:
+  strict mode: the type of the left operand of '+' is not known. Give it a type, for example let x: int = ...
+  in add(any, int), called at line 3
+
+   1 | func add(a, b) { return a + b }
+     |                         ^ type not known
+   2 | let m = [1, "a"]
+   3 | print(add(m[0], 1))
+     |       ------------ this call gives a: a value of unknown type, b: int
+

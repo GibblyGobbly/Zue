@@ -55,7 +55,7 @@ f()
 # CASE closure capture
 func make() {
     let n = 0
-    let inc = func() {
+    func inc() {
         n = n + 1
         return n
     }
@@ -273,7 +273,7 @@ print(f())
 # CASE modules style global fn
 func f() {
     let a = 7
-    let f2 = func(x: int) { return x + a }
+    func f2(x: int) { return x + a }
     print(f2(1))
     a = 8
     print(f2(1))
@@ -474,6 +474,7 @@ func inc(n: int) {
 let g = inc
 print(g(1))
 print(g("a"))
+# test: no-strict
 # CASE a float parameter
 func half(x: float) {
     return x / 2.0
@@ -481,6 +482,7 @@ func half(x: float) {
 print(half(5.0))
 let g = half
 print(g(3))
+# test: no-strict
 # CASE a bool parameter
 func flip(b: bool) {
     return not b
@@ -488,6 +490,7 @@ func flip(b: bool) {
 print(flip(true))
 let g = flip
 print(g(0))
+# test: no-strict
 # CASE a list element from untyped code is checked when it is stored in a typed variable
 func make() {
     return [1, "a"]

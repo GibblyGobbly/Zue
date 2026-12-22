@@ -20,7 +20,7 @@ let ch = channel(1)
 send(ch, 3)
 print(recv(ch) + 1)
 # CASE a function value needs typed parameters, and its result a type where it is used
-let inc = func(x: int) { return x + 1 }
+func inc(x: int) { return x + 1 }
 let r: int = inc(4)
 print(r * 2)
 let doubled: list<int> = map([1, 2], func(v: int) { return v * 2 })

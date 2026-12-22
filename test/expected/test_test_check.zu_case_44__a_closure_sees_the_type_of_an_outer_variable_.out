@@ -1,9 +1,10 @@
 Type Error [E0204] in /tmp/zue_test_case.zu at line 3:
   cannot assign string to 'n', which is int
+  in f(), called at line 5
 
    1 | let n = 5
      |         - 'n' became int here
-   2 | let f = func() {
+   2 | func f() {
    3 |     n = "a"
      |     -   ^^^ this is string
      |     |

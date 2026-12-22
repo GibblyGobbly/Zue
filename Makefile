@@ -56,8 +56,8 @@ $(BINDIR)/zue: $(SEED) $(SEED_RT) $(COMPILER_LU) $(RT_LU)
 	@echo "      $(BUILD) -O1 -o $(OUT)/zue_stage1 $(OUT)/boot1.ll $(OUT)/boot_rt.ll"
 	@$(BUILD) -O1 -o $(OUT)/zue_stage1 $(OUT)/boot1.ll $(OUT)/boot_rt.ll
 	@echo "[5/6] stage 2: stage 1 compiles compiler/zuec.zu again, to $(OUT)/boot2.ll"
-	@echo "      $(OUT)/zue_stage1 compiler/zuec.zu $(OUT)/boot2.ll ."
-	@$(OUT)/zue_stage1 compiler/zuec.zu $(OUT)/boot2.ll .
+	@echo "      $(OUT)/zue_stage1 --typed-params compiler/zuec.zu $(OUT)/boot2.ll ."
+	@$(OUT)/zue_stage1 --typed-params compiler/zuec.zu $(OUT)/boot2.ll .
 	@echo "[6/6] check: stage 1 and stage 2 output must be identical"
 	@echo "      cmp $(OUT)/boot1.ll $(OUT)/boot2.ll"
 	@cmp $(OUT)/boot1.ll $(OUT)/boot2.ll || { echo "[FAIL] bootstrap: stage 1 and stage 2 differ; run tools/bootstrap_until_stable.sh, then make"; exit 1; }

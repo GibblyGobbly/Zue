@@ -25,7 +25,7 @@
   <li><strong>Operators need operands of the same type.</strong> <code>"a" + 1</code>, <code>-"a"</code>, <code>1 == "a"</code> and dividing by a zero written in the source are all errors.</li>
   <li><strong>Conditions need a bool.</strong></li>
   <li><strong>Math builtins check their arguments:</strong> <code>sqrt(float)</code>, <code>pow(int, int)</code> or <code>pow(float, float)</code>, <code>floor(float)</code> giving an int, <code>rand(int)</code>.</li>
-  <li><strong>Every parameter has a type, and each call is checked against it:</strong> <code>area("big", 2)</code> with <code>func area(w: int, h: int)</code> is an error at the call.</li>
+  <li><strong>Each call of a function is checked:</strong> without written types, the body is checked for the types of the call, so <code>add(1, "x")</code> with <code>func add(a, b)</code> is an error where <code>a + b</code> cannot work. With them, <code>area("big", 2)</code> with <code>func area(w: int, h: int)</code> is an error at the call.</li>
   <li><strong>A list or map literal with one item type has that element type.</strong> <code>[1, 2, 3]</code> is <code>list&lt;int&gt;</code>. After <code>let xs = [1, 2]</code>, both <code>xs[0] = "a"</code> and <code>append(xs, "a")</code> fail. A list that starts empty takes the type of the first value appended to it. A list of mixed items is a plain <code>list</code>; an item read from it is converted with <code>as</code> before use.</li>
 </ul>
 

@@ -1,0 +1,7 @@
+Type Error [E0203] in /tmp/zue_test_case.zu at line 1:
+  func() expects 2 arguments, but got 1
+
+   1 | print(map([1, 2], func(a, b) { return a + b }))
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^ found 1
+
+Hint: Usage: func(a, b)

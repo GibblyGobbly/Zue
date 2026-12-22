@@ -7,5 +7,8 @@ Type Error [E0201] in /tmp/zue_test_case.zu at line 4:
      |                - ^ - int
      |                |
      |                string
+...
+   9 | print(outer("s"))
+     |       ---------- this call gives a: string
 
 Hint: '+' joins two strings. Build text with interpolation, "{x} and {y}", or convert with x as string

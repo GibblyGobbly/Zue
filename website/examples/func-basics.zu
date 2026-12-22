@@ -4,8 +4,9 @@ func greet(name: string, greeting: string = "Hello") {
 print(greet("Astra"))
 print(greet("Astra", "Hi"))
 
-let inc = func(x: int) { return x + 1 }
-print(inc(41))
+func add(a, b) { return a + b }
+print(add(1, 2))
+print(add("x", "y"))
 
 func nothing() { }
 print(nothing())

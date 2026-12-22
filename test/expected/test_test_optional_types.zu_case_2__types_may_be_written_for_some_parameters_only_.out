@@ -1,0 +1,9 @@
+Type Error [E0202] in /tmp/zue_test_case.zu at line 3:
+  times() argument 2 must be an int, got string
+
+   1 | func times(s, n: int) { return repeat(s, n) }
+     |                  --- parameter 'n' is int
+   2 | print(times("ab", 2))
+   3 | print(times("ab", "2"))
+     |                   ^^^ expected int, found string
+

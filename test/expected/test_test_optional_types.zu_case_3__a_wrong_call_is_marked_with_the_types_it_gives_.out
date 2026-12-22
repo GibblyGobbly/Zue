@@ -1,0 +1,13 @@
+Type Error [E0201] in /tmp/zue_test_case.zu at line 2:
+  cannot use '+' on int and string
+  in add(int, string), called at line 8
+
+   2 |     return a + b
+     |            - ^ - string
+     |            |
+     |            int
+...
+   8 | print(add(1, "x"))
+     |       ----------- this call gives a: int, b: string
+
+Hint: '+' joins two strings. Build text with interpolation, "{x} and {y}", or convert with x as string

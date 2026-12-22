@@ -1,0 +1,7 @@
+Type Error [E0214] in /tmp/zue_test_case.zu at line 1:
+  a function cannot be put in a variable
+
+   1 | let f: function = func(x: int) { return x }
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^ this is a function
+
+Hint: Declare it with its name: func f(x) { ... }

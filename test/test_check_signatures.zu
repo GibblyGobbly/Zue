@@ -52,7 +52,7 @@ func f() {
     return 1
 }
 func h() {
-    let f = func() { return "t" }
+    func f() { return "t" }
     let r: string = f()
     return r + "y"
 }
@@ -67,6 +67,7 @@ func h(n: int) {
 g = h
 let a: string = g(1)
 print(a)
+# test: no-strict
 # CASE a direct call of a function whose callee is reassigned later
 func g(n: int) {
     return n + 1
@@ -80,6 +81,7 @@ func h(n: int) {
 print(f(1))
 g = h
 print(f(1))
+# test: no-strict
 # CASE a direct call of a float function whose callee is reassigned later
 func g(n: float) {
     return n + 1.5
@@ -93,6 +95,7 @@ func h(n: float) {
 print(f(1.0))
 g = h
 print(f(1.0))
+# test: no-strict
 # CASE specialized functions with names that once collided
 func f(a: int, b: int) {
     return a + b

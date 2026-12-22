@@ -120,7 +120,7 @@ func f() {
 print(f())
 # CASE a closure sees the type of an outer variable
 let n = 5
-let f = func() {
+func f() {
     n = "a"
 }
 f()
@@ -134,7 +134,7 @@ func area(w: int, h: float) {
     return w * h
 }
 print(area(2, 3.5))
-# CASE a parameter without a type is an error
+# CASE a parameter without a type takes the type each call gives it
 func area(w, h) {
     return w * h
 }

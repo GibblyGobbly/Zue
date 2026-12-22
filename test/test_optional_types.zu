@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 GibblyGobbly
+# CASE a function without types takes ints, floats and strings
+func add(a, b) { return a + b }
+print(add(1, 2) + 1)
+print(add(1.5, 2.5) + 1.0)
+print(add("x", "y") + "z")
+# CASE types may be written for some parameters only
+func times(s, n: int) { return repeat(s, n) }
+print(times("ab", 2))
+print(times("ab", "2"))
+# CASE a wrong call is marked with the types it gives
+func add(a, b) {
+    return a + b
+}
+
+print(add(1, 2))
+
+
+print(add(1, "x"))
+# CASE the result of a function without types has a type
+func add(a, b) { return a + b }
+let n = add(1, 2)
+n = "text"
+# CASE a value of unknown type reaches a function without types
+func add(a, b) { return a + b }
+let m = [1, "a"]
+print(add(m[0], 1))
+# CASE a function without types that calls itself
+func fact(n) {
+    if (n <= 1) { return 1 }
+    return n * fact(n - 1)
+}
+print(fact(10) + 1)
+# CASE a function without types given to map
+func double(x) { return x + x }
+print(map([1, 2], double))
+print(map(["a"], double))
+# CASE functions written in map, filter and reduce need no types
+let doubled = map([1, 2, 3], func(x) { return x * 2 })
+print(doubled[0] + 1)
+print(filter(["a", "bb"], func(s) { return len(s) > 1 }))
+print(reduce(doubled, func(sum, x) { return sum + x }, 0) + 1)
+# CASE the function written in map is checked for the items of the list
+print("not reached")
+print(map([1, 2], func(x) { return x + "a" }))
+# CASE a written type that does not fit the items of the list
+print("not reached")
+print(map(["a"], func(x: int) { return x }))
+# CASE a function written in map takes the wrong number of parameters
+print(map([1, 2], func(a, b) { return a + b }))
+# CASE map gives a list of the type its function returns
+func same(x: int) { return x }
+let s: list<string> = map([1, 2], same)
+# CASE map to another type, and map of a map
+let words = map([1, 2], func(n) { return "n{n}" })
+print(words[0] + "!")
+let nested = map([[1, 2], [3]], func(xs) { return map(xs, func(x) { return x * 10 }) })
+print(nested[0][1] + 1)
+# CASE one function written in map checked for several item types
+func twice(xs) {
+    return map(xs, func(x) {
+        let y = x + x
+        return y
+    })
+}
+print(twice([1, 2]))
+print(twice([1.5]))
+print(twice(["a"]))
+# CASE a function written in map uses the variables around it
+let k = 10
+let total = 0
+print(map([1, 2], func(x) {
+    total += x
+    return x * k
+}))
+print(total)
+# CASE the items of a mixed list have no known type
+print(map([1, "a"], func(x) { return x + 1 }))
+# CASE map of a list that is empty when the program runs
+let xs: list<int> = []
+print(map(xs, func(x) { return x * 2 }))
+# CASE a function is not put in a variable
+let f = func(a, b) { return a + b }
+print(f(1, 2) + 1)
+# CASE a named function is not put in a variable
+func double(x) { return x + x }
+let d = double
+# CASE a builtin is not put in a variable
+let p = print
+# CASE a function is not assigned
+func one() { return 1 }
+func two() { return 2 }
+one = two
+# CASE a function in a variable with a written type
+let f: function = func(x: int) { return x }
+# CASE a function returned by a function is called through its variable
+func make_counter() {
+    let count = 0
+    func next() {
+        count += 1
+        return count
+    }
+    return next
+}
+let c = make_counter()
+c()
+print(c())
+# CASE a function given to a function needs types
+func apply(f: function) { return f(1) }
+apply(func(x) { return x })

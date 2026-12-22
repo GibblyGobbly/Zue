@@ -37,7 +37,7 @@ func tag(text: string, open: string = "<", close: string = ">") {
 print(tag("b", close: "]"))
 let f = tag
 print(f("i"))
-
+# test: no-strict
 # CASE named fields of a template
 template Point { x, y }
 let p = Point(x: 1, y: 2)

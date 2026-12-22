@@ -1,0 +1,11 @@
+Type Error [E0204] in /tmp/zue_test_case.zu at line 3:
+  cannot assign string to 'n', which is int
+
+   2 | let n = add(1, 2)
+     |         --------- 'n' became int here
+   3 | n = "text"
+     | -   ^^^^^^ this is string
+     | |
+     | 'n' is int
+
+Hint: A variable keeps the type of its first value. Use another variable for the new value
