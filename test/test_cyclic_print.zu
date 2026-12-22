@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 GibblyGobbly
+# A value that is inside itself prints as [...], {...} or Name{...} where it is met again.
+
+# CASE a list that contains itself
+let l: list = []
+append(l, l)
+print(l)
+append(l, 2)
+print(l)
+
+# CASE a map that contains itself
+let m: map = {"a": 1}
+m["self"] = m
+print(m)
+
+# CASE a template that contains itself
+template N { n: N, k: int }
+let a = N(null, 1)
+a.n = a
+print(a)
+
+# CASE a cycle through a list, a map and a template
+template H { items: list, k: int }
+let h = H([], 7)
+let inner: map = {"h": h}
+let outer: list = [inner]
+append(h.items, outer)
+print(h)
+print(outer)
+print(inner)
+
+# CASE a value that appears twice and is not inside itself prints both times
+let twice: list = [1, "a"]
+let keys: map = {"k": twice}
+print([twice, twice])
+print([keys, keys, twice])
+template P { x: int }
+let p = P(1)
+print([p, [p], p])
+
+# CASE interpolation, to_string, as string, join, placeholders and debug
+let s: list = ["x"]
+append(s, s)
+print("got {s}!")
+print(to_string(s))
+print(s as string)
+print(string(s))
+print(join([s, s], " "))
+print("value: {}", s)
+let back = debug(s)
+
+# CASE empty containers and a deleted map key
+let e: map = {"gone": 1, "kept": 2}
+map_delete(e, "gone")
+let none: map = {}
+let no_items: list = []
+print(e, none, no_items, [none, no_items, e])
+
+# CASE a deep value that is not cyclic, and a cycle that closes far down
+let deep: list = []
+for (let i = 0; i < 100000; i++) {
+    deep = [deep]
+}
+let text = to_string(deep)
+print(len(text))
+let bottom: list = []
+let top: list = [bottom]
+for (let i = 0; i < 1000; i++) {
+    top = [top]
+}
+append(bottom, top)
+let far = to_string(top)
+print(len(far), far[999:1006])
+
+# CASE many siblings below the first levels
+let row: list = [0]
+for (let i = 0; i < 40; i++) {
+    row = [row, row]
+    if (i == 2) {
+        print(row)
+    }
+    if (i == 2) {
+        break
+    }
+}
+let wide: list = [1]
+for (let i = 0; i < 40; i++) {
+    wide = [wide]
+}
+print(to_string([wide, wide]) == "[{wide}, {wide}]")
+
+# CASE threads that print the same shape at the same time
+func show(n: int) -> string {
+    let c: list = [n]
+    for (let i = 0; i < 30; i++) {
+        c = [c]
+    }
+    let loop_list: list = [n]
+    append(loop_list, c)
+    append(loop_list, loop_list)
+    let first = to_string(loop_list)
+    for (let i = 0; i < 2000; i++) {
+        if (to_string(loop_list) != first) {
+            return "differs"
+        }
+    }
+    return first
+}
+let ts = []
+for (let i = 0; i < 4; i++) {
+    append(ts, spawn(show, i))
+}
+for (let i = 0; i < 4; i++) {
+    print(wait(ts[i]))
+}

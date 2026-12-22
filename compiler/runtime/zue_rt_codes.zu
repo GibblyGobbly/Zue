@@ -517,6 +517,12 @@ func lv_code_for(msg) {
     if (strstr(msg, cstr("from a closed channel")) != 0) {
         return cstr("E0452")
     }
+    if (strstr(msg, cstr("the channel is already closed")) != 0) {
+        return cstr("E0452")
+    }
+    if (strstr(msg, cstr("the channel was closed while")) != 0) {
+        return cstr("E0452")
+    }
     if (strstr(msg, cstr("to another blue thread")) != 0) {
         return cstr("E0453")
     }

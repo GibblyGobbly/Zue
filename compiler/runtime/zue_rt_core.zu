@@ -1191,6 +1191,204 @@ func _buf_item(b, v) {
     }
 }
 
+# Lists, maps and templates hold values that can be changed, so one of them can be inside itself. They are
+# printed with a stack of the containers now open instead of by recursion (any depth works, also on the small
+# stack of a blue thread). A container that is met while it is open is inside itself and prints as [...],
+# {...} or Name{...}; one that only appears twice is closed again by then and prints in full both times.
+# The stack belongs to this call, so threads that print at the same time do not see each other's.
+#
+# A frame is 32 bytes: the container's tag and object, the next item to look at, and whether one was written.
+# While the frames fit the buffer on the C stack, "is it open" is a scan of them and nothing is allocated.
+# Deeper than that, frames move to malloc memory and the open objects are also kept in a hash set (one word a
+# slot, 4 slots a frame). Objects leave the set in the reverse order they came in, so emptying a slot cannot
+# cut off the search for an object that came in earlier.
+const PF_TAG = 0
+const PF_OBJ = 8
+const PF_NEXT = 16
+const PF_SOME = 24
+const PF_SIZE = 32
+const PF_FIRST_CAP = 16
+const PR_FRAMES = 0
+const PR_N = 8
+const PR_CAP = 16
+const PR_SET = 24     # 0 while the frames are on the C stack
+const PR_SIZE = 32
+
+func _holds_values(t) {
+    return t == T_LIST or t == T_MAP or t == T_TEMPLATE
+}
+
+# The slot of the set that holds obj, or the empty one where it belongs.
+func _print_slot(p, obj) {
+    let mask = ld64(p + PR_CAP) * 4 - 1
+    let set = ld64(p + PR_SET)
+    let i = band(_rl_hash(obj), mask)
+    while (ld64(set + 8 * i) != 0 and ld64(set + 8 * i) != obj) {
+        i = band(i + 1, mask)
+    }
+    return set + 8 * i
+}
+
+func _print_is_open(p, obj) {
+    if (ld64(p + PR_SET) != 0) {
+        return ld64(_print_slot(p, obj)) == obj
+    }
+    let frames = ld64(p + PR_FRAMES)
+    for (let i = 0; i < ld64(p + PR_N); i++) {
+        if (ld64(frames + PF_SIZE * i + PF_OBJ) == obj) {
+            return 1
+        }
+    }
+    return 0
+}
+
+# Doubles the room for frames and rebuilds the set in the order of the frames.
+func _print_grow(p) {
+    let n = ld64(p + PR_N)
+    let cap = ld64(p + PR_CAP) * 2
+    let was_heap = ld64(p + PR_SET) != 0
+    let old = 0
+    if (was_heap) {
+        old = ld64(p + PR_FRAMES)
+    }
+    let frames = realloc(old, cap * PF_SIZE)
+    free(ld64(p + PR_SET))
+    let set = calloc(cap * 4, 8)
+    if (frames == 0 or set == 0) {
+        _die_oom()
+    }
+    if (not was_heap) {
+        memcpy(frames, ld64(p + PR_FRAMES), n * PF_SIZE)
+    }
+    st64(p + PR_FRAMES, frames)
+    st64(p + PR_CAP, cap)
+    st64(p + PR_SET, set)
+    for (let i = 0; i < n; i++) {
+        let obj = ld64(frames + PF_SIZE * i + PF_OBJ)
+        st64(_print_slot(p, obj), obj)
+    }
+}
+
+# Writes the value v that holds other values: its opening text and a new frame, or the short form when it is
+# already open.
+func _print_open(b, p, v) {
+    let t = _tag(v)
+    let obj = _val(v)
+    let again = _print_is_open(p, obj)
+    if (t == T_LIST) {
+        _buf_cstr(b, cstr("["))
+    } else {
+        if (t == T_TEMPLATE) {
+            _buf_cstr(b, ld64(ld64(obj + TP_DT) + DT_NAME))
+        }
+        _buf_cstr(b, cstr("\{"))
+    }
+    if (again) {
+        _buf_cstr(b, cstr("..."))
+        _print_close(b, t)
+        return 0
+    }
+    if (ld64(p + PR_N) == ld64(p + PR_CAP)) {
+        _print_grow(p)
+    }
+    let f = ld64(p + PR_FRAMES) + PF_SIZE * ld64(p + PR_N)
+    st64(f + PF_TAG, t)
+    st64(f + PF_OBJ, obj)
+    st64(f + PF_NEXT, 0)
+    st64(f + PF_SOME, 0)
+    st64(p + PR_N, ld64(p + PR_N) + 1)
+    if (ld64(p + PR_SET) != 0) {
+        st64(_print_slot(p, obj), obj)
+    }
+}
+
+func _print_close(b, t) {
+    if (t == T_LIST) {
+        _buf_cstr(b, cstr("]"))
+    } else {
+        _buf_cstr(b, cstr("}"))
+    }
+}
+
+# Writes the items of the frame f from where it stopped, up to one that holds values itself: its comma (and
+# key or field name) is written and it is returned. 0 when the frame has no more items.
+func _print_items(b, f) {
+    let t = ld64(f + PF_TAG)
+    let obj = ld64(f + PF_OBJ)
+    let i = ld64(f + PF_NEXT)
+    let some = ld64(f + PF_SOME)
+    let end = 0
+    if (t == T_LIST) {
+        end = ld64(obj + L_COUNT)
+    } else if (t == T_TEMPLATE) {
+        end = ld32(obj + TP_N)
+    } else {
+        end = ld64(obj + M_USED)
+    }
+    while (i < end) {
+        let item = 0
+        let e = 0
+        if (t == T_LIST) {
+            item = ld64(obj + L_ITEMS) + 16 * i
+        } else if (t == T_TEMPLATE) {
+            item = obj + TP_FIELDS + 16 * i
+        } else {
+            e = ld64(obj + M_ENTRIES) + i * E_SIZE
+            if (ld32(e + E_LIVE) == 0) {
+                i += 1
+                continue
+            }
+            item = e + E_VAL
+        }
+        if (some != 0) {
+            _buf_add(b, cstr(", "), 2)
+        }
+        some = 1
+        if (t == T_MAP) {
+            _buf_quoted(b, ld64(e + E_KEY))
+            _buf_add(b, cstr(": "), 2)
+        } else if (t == T_TEMPLATE) {
+            _buf_cstr(b, ld64(ld64(ld64(obj + TP_DT) + DT_FIELDS) + i * 8))
+            _buf_add(b, cstr(": "), 2)
+        }
+        i += 1
+        if (_holds_values(_tag(item))) {
+            st64(f + PF_NEXT, i)
+            st64(f + PF_SOME, some)
+            return item
+        }
+        _buf_item(b, item)
+    }
+    return 0
+}
+
+func _buf_tree(b, v) {
+    let p = stack_buf(PR_SIZE)
+    let first = stack_buf(512)    # PF_FIRST_CAP frames
+    st64(p + PR_FRAMES, first)
+    st64(p + PR_N, 0)
+    st64(p + PR_CAP, PF_FIRST_CAP)
+    st64(p + PR_SET, 0)
+    _print_open(b, p, v)
+    while (ld64(p + PR_N) != 0) {
+        let f = ld64(p + PR_FRAMES) + PF_SIZE * (ld64(p + PR_N) - 1)
+        let item = _print_items(b, f)
+        if (item == 0) {
+            _print_close(b, ld64(f + PF_TAG))
+            if (ld64(p + PR_SET) != 0) {
+                st64(_print_slot(p, ld64(f + PF_OBJ)), 0)
+            }
+            st64(p + PR_N, ld64(p + PR_N) - 1)
+        } else {
+            _print_open(b, p, item)
+        }
+    }
+    if (ld64(p + PR_SET) != 0) {
+        free(ld64(p + PR_FRAMES))
+        free(ld64(p + PR_SET))
+    }
+}
+
 func _buf_value(b, v) {
     let tmp = stack_buf(64)
     let t = _tag(v)
@@ -1211,34 +1409,8 @@ func _buf_value(b, v) {
         _buf_add(b, v + 8, 1)
     } else if (t == T_STR) {
         _buf_add(b, _val(v) + S_DATA, ld64(_val(v)))
-    } else if (t == T_LIST) {
-        let l = _val(v)
-        _buf_cstr(b, cstr("["))
-        for (let i = 0; i < ld64(l + L_COUNT); i++) {
-            if (i != 0) {
-                _buf_cstr(b, cstr(", "))
-            }
-            _buf_item(b, ld64(l + L_ITEMS) + 16 * i)
-        }
-        _buf_cstr(b, cstr("]"))
-    } else if (t == T_MAP) {
-        let m = _val(v)
-        _buf_cstr(b, cstr("\{"))
-        let first = 1
-        for (let i = 0; i < ld64(m + M_USED); i++) {
-            let e = ld64(m + M_ENTRIES) + i * E_SIZE
-            if (ld32(e + E_LIVE) == 0) {
-                continue
-            }
-            if (first == 0) {
-                _buf_cstr(b, cstr(", "))
-            }
-            first = 0
-            _buf_quoted(b, ld64(e + E_KEY))
-            _buf_cstr(b, cstr(": "))
-            _buf_item(b, e + E_VAL)
-        }
-        _buf_cstr(b, cstr("}"))
+    } else if (_holds_values(t)) {
+        _buf_tree(b, v)
     } else if (t == T_DENSE) {
         let d = _val(v)
         _buf_cstr(b, cstr("d["))

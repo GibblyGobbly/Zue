@@ -266,3 +266,33 @@ let t = spawn(blocked)
 unsafe {
     yield()
 }
+
+# CASE a channel and a thread handle are equal to themselves only
+func one() -> int {
+    return 1
+}
+let c = channel(1)
+let d = channel(1)
+let t = spawn(one)
+let u = spawn(one)
+print(c == c, c != c, c == d, c != d)
+print(t == t, t != t, t == u, t != u)
+print(contains([d, c], c), contains([d], c), find([d, c], c))
+print(contains([u, t], t), find([u, t], t))
+print([c, t] == [c, t], [c] == [d])
+let held: map = {"c": c}
+let got: channel = held["c"]
+print(got == c)
+let first: int = wait(t)
+let second: int = wait(u)
+print(first + second)
+
+# CASE closing a closed channel
+let ch = channel(1)
+channel_close(ch)
+channel_close(ch)
+
+# CASE receiving from a closed channel
+let ch = channel(1)
+channel_close(ch)
+print(recv(ch))

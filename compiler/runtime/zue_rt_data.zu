@@ -1370,20 +1370,6 @@ func _data_tostring(b, v) {
     } else if (t == T_DTYPE) {
         snprintf(tmp, 96, cstr("<data %s>"), ld64(_val(v) + DT_NAME))
         _buf_str(b, tmp)
-    } else if (t == T_TEMPLATE) {
-        let tp = _val(v)
-        let dt = ld64(tp + TP_DT)
-        _buf_str(b, ld64(dt + DT_NAME))
-        _buf_str(b, cstr("\{"))
-        for (let i = 0; i < ld32(tp + TP_N); i++) {
-            if (i != 0) {
-                _buf_str(b, cstr(", "))
-            }
-            _buf_str(b, ld64(ld64(dt + DT_FIELDS) + i * 8))
-            _buf_str(b, cstr(": "))
-            _buf_item(b, tp + TP_FIELDS + 16 * i)
-        }
-        _buf_str(b, cstr("}"))
     } else if (t == T_BOX) {
         let s = _box_slot(_val(v))
         if (s == 0) {

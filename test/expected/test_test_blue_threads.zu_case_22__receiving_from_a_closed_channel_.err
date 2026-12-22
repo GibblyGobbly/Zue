@@ -1,0 +1,7 @@
+Runtime Error [E0452] in /tmp/zue_test_case.zu at line 3:
+  receive from a closed channel with no values left
+
+   3 | print(recv(ch))
+     |       ^^^^^^^^
+
+Hint: Send a value before closing, or stop receiving.

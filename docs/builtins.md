@@ -131,6 +131,8 @@ so a seeded program gives the same numbers in every thread on every run.
 | `recv(ch)` | Takes the oldest value, or waits for one |
 | `channel_close(ch)` | No more sends. Values already stored can still be received |
 
+`==`, `!=`, `contains` and `find` treat a channel, and a thread handle, as equal to itself only.
+
 Every failure is an error, as everywhere in Zue:
 
 | Situation | Error |
@@ -251,6 +253,9 @@ Values print as follows: integers in decimal, floats as the shortest text that r
 same number (`1.0` prints as `1.0`, `2.0 / 3.0` as `0.6666666666666666`), `true` / `false`, `null`,
 lists as `[1, "a"]` and maps as `{"key": "value"}`. Strings inside a list, a map, a bloc or a template
 are quoted, with `\"`, `\\`, `\n`, `\t` and `\r` escaped; a string printed on its own is not.
+A list, map or template that is inside itself prints as `[...]`, `{...}` or `Name{...}` where it is met
+again (`let l: list = []`, `append(l, l)`, `print(l)` shows `[[...]]`). A value that only appears twice
+prints in full both times.
 
 ```javascript
 let name = "Nova"

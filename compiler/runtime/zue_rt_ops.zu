@@ -619,7 +619,8 @@ func _equal_flat(a, b) {
     if (ta == T_STR) {
         return _str_same(_val(a), _val(b))
     }
-    if (ta == T_FILE) {
+    # a file, a thread handle and a channel are equal to themselves only
+    if (ta == T_FILE or ta == T_THREAD or ta == T_CHAN) {
         return _val(a) == _val(b)
     }
     if (ta >= T_BLOC_TYPE and ta <= T_PTR) {

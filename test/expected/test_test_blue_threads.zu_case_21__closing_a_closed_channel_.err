@@ -1,0 +1,7 @@
+Runtime Error [E0452] in /tmp/zue_test_case.zu at line 3:
+  the channel is already closed
+
+   3 | channel_close(ch)
+     | ^^^^^^^^^^^^^^^^^
+
+Hint: Close a channel once.
