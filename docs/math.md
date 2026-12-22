@@ -63,7 +63,7 @@ Both need two ints or two floats, and a zero divisor is an error.
 
 | Function | Returns | Notes |
 |---|---|---|
-| `pow(base, exp)` | int or float | Two ints with `exp >= 0` give an exact int; otherwise a float |
+| `pow(base, exp)` | int or float | Two ints with `exp >= 0` give an exact int; a negative int exponent is an `Argument Error`; otherwise a float |
 | `sqrt(x)`, `cbrt(x)` | float | `sqrt` of a negative number is an error |
 | `exp(x)` | float | e to the power `x` |
 | `ln(x)`, `log10(x)` | float | `x <= 0` is an `Argument Error` |
@@ -111,9 +111,9 @@ Angles are in radians. All return floats.
 | Function | Returns | Notes |
 |---|---|---|
 | `dense_list(n, fill)` | dense list | `n` copies of a float |
-| `vec_add`, `vec_sub`, `vec_mul`, `vec_div` | dense list | Element by element; the lists must have the same length |
+| `vec_add`, `vec_sub`, `vec_mul`, `vec_div` | dense list (a list of ints for int lists) | Element by element; the lists must have the same length |
 | `vec_mul_inline(a, b)` | dense list | Multiplies `a` by `b` in place |
-| `mat_mul(a, b)` | list of dense rows | Matrix product; the sizes must fit |
+| `mat_mul(a, b)` | list of rows | Matrix product; the sizes must fit. Dense rows for floats, plain lists for ints |
 
 ### Related
 
@@ -173,7 +173,7 @@ lcm(4, 6) = 12, gcd(-12, 18) = 6
 isqrt(99) = 9, isqrt(100) = 10
 -7 % 3 = -1, mod(-7, 3) = 2
 divmod(-7, 3) = [-3, 2]
-2^10 = 1024, 2^0.5 = 1.41421
+2^10 = 1024, 2^0.5 = 1.4142135623730951
 ```
 
 How it works:
@@ -182,7 +182,7 @@ How it works:
 - `gcd(num, den)` finds the common factor, so `12/18` becomes `2/3`. `num / g` is integer division because both are ints.
 - `-7 % 3` is `-1` (the sign of the left side), but `mod(-7, 3)` is `2` (the sign of the right side). Use `mod` when you wrap around a range.
 - `divmod(-7, 3)` returns the quotient and the remainder together: `[-3, 2]`. They satisfy `-7 == -3 * 3 + 2`.
-- `pow(2, 10)` with two ints is an exact int. `pow(2.0, 0.5)` is a float, printed as `1.41421`.
+- `pow(2, 10)` with two ints is an exact int. `pow(2.0, 0.5)` is a float, printed as `1.4142135623730951`.
 
 ### Program 2: Statistics
 

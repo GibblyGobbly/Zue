@@ -84,6 +84,17 @@ A `for-in` loop does not iterate a map directly: loop over `map_keys(m)`.
 ([syntax](syntax.md#scope-cleanup-with-defer)). `free` also frees a
 `box` (see [data-types](data-types.md)).
 
+| Function | Effect |
+|---|---|
+| `alloc(n)` | Allocates `n` value slots and returns a pointer. Inside `unsafe` only; see [unsafe](unsafe.md) |
+| `free(ptr)` | Frees an allocation made by `alloc`, exactly once. Inside `unsafe` only; see [unsafe](unsafe.md) |
+| `load(ptr)` | Reads the value at `ptr`. A slot that was never written is a `Runtime Error`. See [unsafe](unsafe.md) |
+| `deref(ptr)` | The older name for `load`. See [unsafe](unsafe.md) |
+| `store(ptr, value)` | Writes `value` at `ptr`. See [unsafe](unsafe.md) |
+| `ptr_offset(ptr, n)` | Pointer `n` slots past `ptr`, checked against the bounds. See [unsafe](unsafe.md) |
+| `ptr_add(ptr, n)` | The older name for `ptr_offset`. See [unsafe](unsafe.md) |
+| `address_of(name)` | Pointer to a named variable. See [unsafe](unsafe.md) |
+
 ## Blue threads
 
 Blue threads are light threads. Each has its own stack, and they run on a few operating system threads, the
@@ -186,7 +197,7 @@ byte strings: `len("héllo")` is 6, and indexing is zero-based by byte. `to_uppe
 
 | Function | Description | Example |
 |---|---|---|
-| `char_at(s, i)` | The character at index `i` as a one-character string; `""` when out of range | `char_at("ABC", 1)` is `"B"` |
+| `char_at(s, i)` | The character at index `i` as a one-character string; a negative `i` counts from the end; an index out of range is an `Index Error` | `char_at("ABC", 1)` is `"B"` |
 | `substring(s, start, n)` | `n` characters starting at `start`; the result is cut at the end of the string. A negative `start` or `n` is an `Argument Error` | `substring("Hello", 0, 2)` is `"He"` |
 | `slice(s, start, end)` | Positions `start` to `end`, from 0, both included | `slice("Hello", 1, 3)` is `"ell"` |
 
@@ -216,7 +227,7 @@ work with `contains`, `index_of`, `starts_with` and `ends_with`.
 | `concat(s1, s2)` | Joins two strings; both must be strings | `concat("He", "llo")` is `"Hello"` |
 | `to_upper(s)`, `to_lower(s)` | Case conversion (ASCII) | `to_upper("abc")` is `"ABC"` |
 | `trim(s)`, `trim_left(s)`, `trim_right(s)` | Remove whitespace (space, tab, `\n`, `\r`, `\v` and `\f`) from both ends, the start or the end | `trim("  hi  ")` is `"hi"` |
-| `replace(s, old, new)` | Replaces all occurrences of `old` with `new`. An empty `old` changes nothing | `replace("foobar", "o", "a")` is `"faabar"` |
+| `replace(s, old, new)` | Replaces all occurrences of `old` with `new`. An empty `old` is an `Argument Error` | `replace("foobar", "o", "a")` is `"faabar"` |
 | `reverse(s)` | Returns a new string or list in the opposite order; the original does not change | `reverse("Zue")` is `"euZ"` |
 | `repeat(s, n)` | `n` copies of `s`; `""` when `n` is 0 or less | `repeat("Na", 3)` is `"NaNaNa"` |
 | `pad_left(s, w, ch)` | Pads the start of `s` with the character `ch` (exactly one character) up to width `w` | `pad_left("7", 3, "0")` is `"007"` |
@@ -345,7 +356,7 @@ fractional part prints with `.0` (`sqrt(16)` prints `4.0`).
 | `max(a, b)` | The larger of two values; both ints or both floats | `max(10, 5)` is `10` |
 | `min(list)`, `max(list)` | The smallest or largest item of a list of numbers. The list must not be empty and its items must all be ints or all be floats | `max([3, 1, 2])` is `3` |
 | `sum(list)` | Sum of a list of numbers, same type as the items. Ints raise `integer overflow in 'sum'`; floats are added with Neumaier's compensated sum, so `sum([1.0, 1e100, 1.0, -1e100])` is `2.0` | `sum([1, 2, 3])` is `6` |
-| `mean(list)` | Average of a list of numbers, always a float | `mean([1, 2, 4])` is `2.33333` |
+| `mean(list)` | Average of a list of numbers, always a float | `mean([1, 2, 4])` is `2.3333333333333335` |
 | `gcd(a, b)` | Greatest common divisor of two ints, never negative; `gcd(0, 0)` is `0` | `gcd(-12, 18)` is `6` |
 | `lcm(a, b)` | Least common multiple of two ints, never negative; `0` if either is `0`; overflow is an error | `lcm(4, 6)` is `12` |
 | `isqrt(n)` | Exact integer square root, the largest `r` with `r * r <= n`; a negative `n` is an `Argument Error` | `isqrt(17)` is `4` |
@@ -358,7 +369,7 @@ All return a float except `pow` with two ints.
 
 | Function | Description | Example |
 |---|---|---|
-| `pow(base, exp)` | `base` raised to `exp`. Two ints with `exp >= 0` give an exact int (`integer overflow in 'pow'` when it does not fit); otherwise a float. `pow(0, -1)` is a division-by-zero error, and a negative base with a fractional exponent is an `Argument Error` | `pow(2, 3)` is `8` (int), `pow(2.0, 0.5)` is `1.414...` |
+| `pow(base, exp)` | `base` raised to `exp`. Two ints with `exp >= 0` give an exact int (`integer overflow in 'pow'` when it does not fit); a negative int exponent is an `Argument Error` (use floats); otherwise a float. `pow(0, -1)` is a division-by-zero error, and a negative base with a fractional exponent is an `Argument Error` | `pow(2, 3)` is `8` (int), `pow(2.0, 0.5)` is `1.414...` |
 | `sqrt(x)` | Square root; a negative argument is an `Argument Error` | `sqrt(16)` is `4.0` |
 | `cbrt(x)` | Cube root | `cbrt(27)` is `3.0` |
 | `exp(x)` | e raised to `x`; too large is a float overflow error | `exp(1)` is `2.718...` |
@@ -442,16 +453,16 @@ list, and its size is fixed: `append` does not accept it.
 | Function | Description |
 |---|---|
 | `dense_list(n, fill)` | `dense_list(3, 1.5)` is `d[1.5, 1.5, 1.5]` |
-| `vec_add(a, b)`, `vec_sub(a, b)`, `vec_mul(a, b)`, `vec_div(a, b)` | Element-wise operation on two lists of numbers of the same length; returns a new dense list. Different lengths, a non-number element, a division by zero and a float overflow are errors |
+| `vec_add(a, b)`, `vec_sub(a, b)`, `vec_mul(a, b)`, `vec_div(a, b)` | Element-wise operation on two lists of numbers of the same length; returns a new dense list of floats, or a list of ints for int lists. Different lengths, a non-number element, a division by zero and a float overflow are errors |
 | `vec_mul_inline(a, b)` | Multiplies dense list `a` by dense list `b` in place, without allocating; both must have the same length |
-| `mat_mul(a, b)` | Matrix product of two lists of rows (lists or dense lists); returns a list of dense rows |
+| `mat_mul(a, b)` | Matrix product of two lists of rows (lists or dense lists); returns a list of rows: dense rows for floats, plain lists for ints |
 
 `+ - * /` between two lists of numbers do the same as the `vec_*` functions:
 `[1, 2] + [3, 4]` is `[4, 6]`: two lists of ints give a list of ints, computed like the operator on two ints (an overflow or a division by zero is an error, and `/` divides like ints). Two lists of floats give a dense list of floats: `[1.0, 2.0] + [3.0, 4.0]` is `d[4.0, 6.0]`. A list of ints with a list of floats, or a list that holds both, is a Type Error. `mat_mul` of two int matrices gives exact ints the same way.
 
 ```javascript
-print(vec_mul([1, 2], [3, 4]))                      # d[3.0, 8.0]
-print(mat_mul([[1, 2], [3, 4]], [[5, 6], [7, 8]]))  # [d[19.0, 22.0], d[43.0, 50.0]]
+print(vec_mul([1, 2], [3, 4]))                      # [3, 8]
+print(mat_mul([[1, 2], [3, 4]], [[5, 6], [7, 8]]))  # [[19, 22], [43, 50]]
 ```
 
 `mat_mul` is a plain triple loop that runs on one thread. Every row of a matrix must be a list or a

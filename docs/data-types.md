@@ -132,8 +132,8 @@ A template field can hold anything, including another template, a bloc, or a box
 
 ## bloc
 
-A bloc is a small immutable value. Each field holds an int, float, bool or char, or another
-bloc.
+A bloc is a small immutable value. A field holds an int, float, bool, char or string, a `box[N]` (kept
+as a copy), or another bloc. A typed field of any other type, such as a list, is an error.
 
 ```javascript
 bloc Vec2 { x, y }
@@ -149,7 +149,7 @@ print(r.max.x)              # 10
 | Rule | Error |
 |---|---|
 | At most 64 bytes: every primitive field takes 8, a nested bloc takes its own size | `bloc exceeds the cache-line size limit (64 bytes)` |
-| Fields hold only int, float, bool, char, string, or a bloc | `Bloc field 'name' only accepts int, float, bool, char, string, or another bloc` |
+| Fields hold only int, float, bool, char, string, `box[N]` (typed fields) or a bloc | `Bloc field 'name' only accepts int, float, bool, char, string, or another bloc` |
 | A nested-bloc field keeps the same bloc type | `Bloc 'R' field 'min' must use the same nested bloc type`, or `Bloc 'R' field 'max' must hold a nested bloc` when a plain value is given |
 | The constructor needs one value per field | `Bloc 'Vec2' expects 2 field value(s), but got 1` |
 | Blocs are immutable | `bloc values are immutable` |
@@ -203,6 +203,20 @@ print(p.bytes[0])           # 9
 A `box` may not be created inside `unsafe { }` (`box values are not allowed inside unsafe blocks`); a
 `bloc` and a `template` can be made there, and managed by hand with `alloc(object)`. See [unsafe](unsafe.md).
 
+## Equality
+
+`==` and `!=` compare the contents of lists, maps, `data` values and blocs: equal parts make equal
+values. A `template` and a `box` are different: `==` asks whether both sides are the same object.
+Two templates with the same fields are not equal, and a box is equal only to itself.
+
+```javascript
+template P { x: int }
+print(P(1) == P(1))        # false: two objects
+let p = P(1)
+print(p == p)              # true
+print([1, 2] == [1, 2])    # true: contents
+```
+
 ## How it works
 
 All of this is in `compiler/runtime/zue_rt_data.zu`.
@@ -216,6 +230,6 @@ All of this is in `compiler/runtime/zue_rt_data.zu`.
   template is marked as template-owned and freed when the template is collected.
 - **template**: a GC object with a pointer to its type and one value cell per field.
 - **data**: a map with a hidden type tag and a constructor.
-- **Validation**: names, duplicate fields, the 32-byte cap, box sizes and template schemas are
+- **Validation**: names, duplicate fields, the 64-byte cap, box sizes and template schemas are
   checked by the rule functions in `compiler/runtime/zue_rt_rules.zu`. The runtime then raises
   the error with the source line.

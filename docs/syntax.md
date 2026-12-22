@@ -47,11 +47,11 @@ followed directly by a letter (`12abc`) or a value that does not fit in 64 bits 
 `%` takes the sign of the left operand (`-10 % 3` is `-1`) and also works on floats
 (`10.5 % 3` is `1.5`).
 
-Floats print with up to six significant digits, as C's `%g` does, and always show that they are
-floats: `print(1.0)` prints `1.0`, `print(100.0 / 3)` prints `33.3333` and `print(1234567.0)` prints
-`1.23457e+06`. To see more, use `fixed(x, decimals)` for a set number of places
-(`fixed(29814127.78, 2)` is `"29814127.78"`) or `to_string(x, digits)` for up to 17 significant
-digits (`to_string(0.1 + 0.2, 17)` is `"0.30000000000000004"`).
+A float prints the shortest text that reads back as the same number, and always shows that it is a
+float: `print(1.0)` prints `1.0`, `print(100.0 / 3)` prints `33.333333333333336` and `print(1234567.0)`
+prints `1234567.0`. Some very large or very small floats print with an exponent, such as `1e+20`. For a
+set number of places, use `fixed(x, decimals)` (`fixed(29814127.78, 2)` is `"29814127.78"`). `to_string(x,
+digits)` gives up to 17 significant digits (`to_string(0.1 + 0.2, 17)` is `"0.30000000000000004"`).
 
 ## Variables
 
@@ -63,6 +63,9 @@ x += 5                    # also -=, *=, /=, %=
 x++
 x--
 ```
+
+`let a, b = 1, 2` declares several names at once, one value for each name. When the counts differ, it is a
+`Syntax Error` (E0117): `let a, b = 1, 2, 3` says `Variable count (2) does not match value count (3)`.
 
 `x++` and `x--` used as a value give the old value; `++x` and `--x` give the new one. A name is
 declared once per scope: `let x = 1` twice in the same block is a syntax error, but an inner
@@ -165,8 +168,9 @@ Indexing a string returns a `char`, and negative indices count from the end: `"Z
 
 ### Slices
 
-`x[a:b]` takes part of a string or a list. Slice positions count from **0**, like indexes, and **both ends are
-included**, so `"bug"[0:2]` is `"bug"` and `"bug"[1:2]` is `"ug"`. A slice never takes negative positions.
+`x[a:b]` takes part of a string or a list. Positions count from **0**, like indexes, and **both ends are
+included**, so `"bug"[0:2]` is `"bug"` and `"bug"[1:2]` is `"ug"`. A negative position counts from the end,
+as it does for an index: `-1` is the last one, `-2` the one before it.
 
 ```javascript
 let s = "bug"
@@ -175,24 +179,27 @@ print(s[1:2])            # ug
 print(s[:1])             # bu    (from the first position)
 print(s[1:])             # ug    (to the last position)
 print(s[:])              # bug   (all of it)
+print(s[-2:])            # ug    (the last two)
+print("hello"[1:-1])     # ello  (both ends included)
 print([10, 20, 30, 40][1:2])     # [20, 30]
+print([1, 2, 3][-2:])            # [2, 3]
 ```
 
 | Rule | Result |
 |---|---|
 | `a` or `b` left out | The first or the last position |
-| `a` is negative | `Index Error` |
-| `b` is past the last index, so `"bug"[0:3]` | `Index Error` |
-| `a` is after `b`, so `"bug"[2:1]` | `Index Error` |
+| A negative position | Counts from the end: `-1` is the last one, so `"hello"[1:-1]` is `"ello"` |
+| A position too far from the end, so `"hello"[-9:]`, `[1, 2, 3][-9:2]` or `"bug"[:-4]` | `Index Error` (`Slice -9:4 is out of bounds`) |
+| `b` past the last position, so `"bug"[0:3]` | `Index Error` |
+| `a` after `b`, so `"bug"[2:1]` or `"bug"[-1:-3]` | `Index Error` |
 | `a` or `b` is not an int | `Type Error` (a compile error when the checker can see it) |
 | Anything but a string or a list | `Type Error` |
 
 A slice of a list is a new list (the items are not copied deeply). A slice cannot be assigned to.
 The builtin `slice(x, a, b)` is the same operation: `slice(x, 1, 2)` is `x[1:2]`, with the same errors.
 
-A slice only runs forward and takes no negative positions. To take from the end, start at
-`len(x) - n`: `l[len(l) - 2:]` is the last two items, and `l[-1]` (an index) is the last item. For
-last to first, use `reverse(x)`, which returns a new string or list and leaves `x` alone.
+To take the last few items, write `l[-2:]`, which is the last two. For last to first, use `reverse(x)`,
+which returns a new string or list and leaves `x` alone.
 
 ## Operators
 
@@ -317,6 +324,9 @@ func make_counter() {                     # closure
 }
 ```
 
+A default value may use the parameters before it: `func f(a: int, b: int = a * 10)` gives `f(2)` the value
+`22`, because `b` is `20` for `a` of `2`. The default is worked out at each call that leaves the argument out.
+
 Functions are values: pass them, return them, and store them in lists. A function without
 `return` gives `null`. Calling with the wrong number of arguments is an `Argument Error`
 (`f() expects 1 argument, but got 2`). `map`, `filter` and `reduce` take functions:
@@ -419,7 +429,9 @@ print("a")               # one line
 let name = input("Name: ")
 ```
 
-`print` and `input` are ordinary functions, so `let p = print` and `apply(print, x)` work. When
+`print` and `input` are builtins, not values. `let p = print` is a `Type Error` (the type of `p` is not
+known), and so is passing `print` to a function, as in `map(xs, print)`. Call them directly: `print(x)`
+and `input("name? ")`. When
 `print` receives several arguments, it prints each one on its own line. Use interpolation for one-line output:
 `print("{a} {b}")`. `input(prompt)` writes the prompt and returns one line from standard
 input without the newline, or `""` at end of input.
@@ -568,8 +580,8 @@ a `Type Error` with the line, and the program is not built.
 - A type can be written after a colon on a variable, a parameter or a field: `let xs: list<float> = [1, 2]`,
   `func total(v: list<int>, n: int = 0)`, `template Bag { items: list<int> }`. `list` and `map` take an
   element type in angle brackets and may nest (`map<list<int>>`). The type names are `int`, `float`,
-  `bool`, `char`, `string`, `list`, `map`, `function`, `channel`, `pointer` (inside `unsafe`) and the
-  name of a `bloc` or `template`. A plain
+  `bool`, `char`, `string`, `list`, `map`, `function`, `channel`, `thread`, `file`, `box`, `pointer` (inside
+  `unsafe`) and the name of a `bloc` or `template`. A plain
   `list` annotation keeps the items unchecked. Whole numbers in the source become floats where a
   float is wanted, so `let xs: list<float> = [1, 2]` holds floats.
 - A function may write its result type after `->`. Every return must give that type, a function whose

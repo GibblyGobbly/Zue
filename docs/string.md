@@ -30,7 +30,8 @@ Any expression inside `{ }` in a string literal is evaluated and its text insert
 | `s[1:]` | `ug` (to the last position) |
 | `s[:]` | `bug` |
 
-A negative start, an end past the last index, or a start after the end is an `Index Error`. The builtin
+A negative position counts from the end (`s[-2:]` is the last two characters). A position too far from
+the end, an end past the last index, or a start after the end is an `Index Error`. The builtin
 `slice(s, start, end)` follows the same rules: `slice(s, 1, 2)` is `s[1:2]`.
 
 ## Function reference
@@ -48,7 +49,7 @@ A negative start, an end past the last index, or a start after the end is an `In
 | Function | Returns | Notes |
 |---|---|---|
 | `s[i]` | char | Zero-based; a negative `i` counts from the end |
-| `char_at(s, i)` | string | One character; `""` when out of range |
+| `char_at(s, i)` | string | One character; a negative `i` counts from the end; an index out of range is an `Index Error` |
 | `substring(s, start, n)` | string | `n` bytes from `start`, cut at the end; a negative `start` or `n` is an error |
 | `slice(s, start, end)` | string | Positions from 0, both ends included; same as `s[a:b]` |
 | `s[a:b]` | string | Positions from 0, both ends included |
@@ -73,7 +74,7 @@ characters (the lexer uses them).
 |---|---|---|
 | `to_upper(s)`, `to_lower(s)` | string | ASCII letters only |
 | `trim(s)`, `trim_left(s)`, `trim_right(s)` | string | Remove spaces, tabs and line breaks |
-| `replace(s, old, new)` | string | Replaces every match. An empty `old` changes nothing |
+| `replace(s, old, new)` | string | Replaces every match. An empty `old` is an `Argument Error` |
 | `reverse(s)` | string | Also works on a list; either way a new value is returned |
 | `repeat(s, n)` | string | `""` when `n` is 0 or less |
 | `pad_left(s, w, ch)`, `pad_right(s, w, ch)` | string | Pad to width `w` with the character `ch` |
@@ -406,7 +407,7 @@ print(year as int + 1)
 Output:
 
 ```
-[name:total, op:=, name:price, op:*, num:12, op:+, name:tax]
+["name:total", "op:=", "name:price", "op:*", "num:12", "op:+", "name:tax"]
 key 'mode' value 'fast'
 lang
 uage
@@ -414,7 +415,7 @@ lan
 4
 3
 true
-[2026, 10, 26]
+["2026", "10", "26"]
 2027
 ```
 

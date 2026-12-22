@@ -112,9 +112,11 @@ The collector scans `alloc()` buffers, so a Zue value stored in one stays alive.
 
 ## Scope cleanup: `defer`
 
-`defer(call)` outside `unsafe` runs a call when the enclosing scope ends, in reverse order, for
-any exit (`return`, `break`, `continue`, or falling off the end). It is the usual way to close a
-file:
+`defer(call)` outside `unsafe` runs a call when the enclosing scope ends, in reverse order. Each pass of a
+loop body is a scope of its own, so a `defer` in a loop runs at the end of each iteration. It runs on
+`return`, `break`, `continue` and when the scope falls off its end. It does not run on `exit()` or on a
+runtime error. Its arguments are taken when the `defer` line is reached, so `defer(show(v))` uses the value
+`v` had then. It is the usual way to close a file:
 
 ```javascript
 let f = open("notes.txt", "w")
