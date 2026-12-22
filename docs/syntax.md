@@ -155,7 +155,8 @@ print("slot = {[3, 7, 9][1]}")        # slot = 7
 Escapes: `\n`, `\t`, `\r`, `\"`, `\'`, `\\`, `\{` and `\}`. Any other character after a backslash
 is a syntax error. A `{` starts an interpolation, so a literal brace is written `\{` (`{}` with
 nothing between is kept as it is). The expression inside `{ }` may contain strings of its own:
-`"{len("abc")}"`. A string may span lines. A character literal holds exactly one character or
+`"{len("abc")}"`. The text inside `{ }` follows the same rules as code outside a string, so `"{"` is
+an unclosed interpolation there too: write `"{"\{"}"`. A string may span lines. A character literal holds exactly one character or
 one escape: `'a'`, `'\n'`, `'\t'`, `'\r'`, `'\0'`, `'\\'`, `'\''`. Only ASCII characters are allowed
 outside strings and comments.
 

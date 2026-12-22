@@ -37,8 +37,10 @@ func is_ident_char(c: char) -> bool {
 # inside an interpolation); lex_string then turns \" into " in the expression text.
 let ESCAPED_QUOTES = false
 
-# Set by interp_end when an interpolation has no closing brace.
-let INTERP_FAILED = false
+# Set by interp_end when an interpolation has no closing brace: the index of that brace (else -1) and
+# the error, which is null when its line already had one.
+let INTERP_FAILED_AT = -1
+let INTERP_DIAG: Diag = null
 
 # The bytes a string literal scan stops at: the closing quote, an escape, a newline, an interpolation.
 let STRING_STOPS = "\"\\\n\{"
@@ -126,21 +128,70 @@ func escape_text(e: char) -> string {
     return ""
 }
 
-# The index just after the string literal whose opening quote is at k.
-func skip_string(src: string, k: int, start_line: int) -> int {
+# Records that the interpolation whose { is at open_at is never closed. start_line is the line of
+# the outermost brace.
+func interp_unclosed(src: string, open_at: int, start_line: int) {
+    # a brace in a nested string already has its error
+    if (INTERP_FAILED_AT >= 0) {
+        return
+    }
+    # start_line and LS belong to the outermost brace; a nested one may be on a later line
+    let line = start_line
+    let ls = LS
+    let from = ls
+    if (from < 0) {
+        from = 0
+    }
+    let nl = index_of_any(src, "\n", from)
+    while (nl < open_at) {
+        line += 1
+        ls = nl + 1
+        nl = index_of_any(src, "\n", ls)
+    }
+    let open_col = open_at - ls + 1
+    let d = lex_error(line, open_col, open_col + 1, "Unclosed string interpolation expression")
+    diag_text(d, "this '\{' is never closed")
+    diag_hint(d, "Close it with '\}', or write '\\\{' for a literal brace")
+    INTERP_FAILED_AT = open_at
+    INTERP_DIAG = d
+}
+
+# The index just after the string literal whose opening quote is at k, or len(src) when it is not
+# closed or holds an unclosed interpolation. When escaped, the string is written \"...\" (inside an
+# interpolation), k is at its backslash and only another \" closes it.
+func skip_string(src: string, k: int, start_line: int, escaped: bool) -> int {
     let n = len(src)
     k += 1
+    if (escaped) {
+        k += 1
+    }
+    # The first { of this string whose } is on a later line. If the string then has no closing quote,
+    # that brace is the mistake: it was meant as text, and took a } from the code below.
+    let ran_on = -1
     while (k < n) {
         let c = src[k]
         if (c == '\\') {
+            if (escaped and k + 1 < n and src[k + 1] == '"') {
+                return k + 2
+            }
             k += 2
-        } else if (c == '"') {
+        } else if (c == '"' and not escaped) {
             return k + 1
         } else if (c == '\{' and k + 1 < n and src[k + 1] != '\}') {
-            k = interp_end(src, k + 1, start_line) + 1
+            let stop = interp_end(src, k + 1, start_line)
+            if (INTERP_FAILED_AT >= 0) {
+                return n
+            }
+            if (ran_on < 0 and index_of_any(src, "\n", k) < stop) {
+                ran_on = k
+            }
+            k = stop + 1
         } else {
             k += 1
         }
+    }
+    if (ran_on >= 0) {
+        interp_unclosed(src, ran_on, start_line)
     }
     return n
 }
@@ -150,15 +201,14 @@ func skip_string(src: string, k: int, start_line: int) -> int {
 func interp_end(src: string, k: int, start_line: int) -> int {
     let n = len(src)
     let open_at = k - 1
-    let open_col = col_of(open_at)
     let depth = 1
     while (k < n) {
         let c = src[k]
         if (c == '"') {
-            k = skip_string(src, k, start_line)
+            k = skip_string(src, k, start_line, false)
         } else if (c == '\\' and k + 1 < n and src[k + 1] == '"') {
             ESCAPED_QUOTES = true
-            k += 2
+            k = skip_string(src, k, start_line, true)
         } else if (c == '\'') {
             if (k + 1 < n and src[k + 1] == '\\') {
                 k += 4
@@ -178,10 +228,7 @@ func interp_end(src: string, k: int, start_line: int) -> int {
             k += 1
         }
     }
-    let d = lex_error(start_line, open_col, open_col + 1, "Unclosed string interpolation expression")
-    diag_text(d, "this '\{' is never closed")
-    diag_hint(d, "Close it with '\}', or write '\\\{' for a literal brace")
-    INTERP_FAILED = true
+    interp_unclosed(src, open_at, start_line)
     return open_at
 }
 
@@ -252,10 +299,14 @@ func lex_string(src: string, i: int, start_line: int) -> Scan {
             i += 1
         } else {
             ESCAPED_QUOTES = false
-            INTERP_FAILED = false
+            INTERP_FAILED_AT = -1
             let stop = interp_end(src, i + 1, line)
-            if (INTERP_FAILED) {
-                INTERP_FAILED = false
+            if (INTERP_FAILED_AT >= 0) {
+                let failed_at = INTERP_FAILED_AT
+                INTERP_FAILED_AT = -1
+                if (failed_at != i) {
+                    return nested_unclosed(src, q_at, i, failed_at, line)
+                }
                 i += 1
                 continue
             }
@@ -287,6 +338,26 @@ func lex_string(src: string, i: int, start_line: int) -> Scan {
         append(parts, StrPart(last, null, 0, 0))
     }
     return Scan("str", null, parts, i + 1, line)
+}
+
+# Finishes the report of an unclosed interpolation in a string that is itself inside the
+# interpolation at index i; its own unclosed brace is at failed_at. Where that string was meant to
+# end is unknown, so the outer one is taken to end at the last quote of the failed brace's line:
+# what follows it, such as a ')', is then read as code.
+func nested_unclosed(src: string, q_at: int, i: int, failed_at: int, line: int) -> Scan {
+    diag_text(INTERP_DIAG, "this '\{' is in a string inside '\{ \}', so it starts an interpolation too")
+    diag_hint(INTERP_DIAG, "Write '\\\{' for a brace that is only text, in a nested string as well")
+    let next = line_end(src, failed_at)
+    let q = next - 1
+    while (q > failed_at) {
+        if (src[q] == '"') {
+            next = q + 1
+            break
+        }
+        q -= 1
+    }
+    let end_line = line + track_newlines(src, i, next)
+    return Scan("str", null, [StrPart(cut(src, q_at + 1, i), null, 0, 0)], next, end_line)
 }
 
 # Reports a string with no closing quote. The string is taken to end with its first line.

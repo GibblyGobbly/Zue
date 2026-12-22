@@ -87,3 +87,24 @@ let c = 'ab'
 let c = '\q'
 # CASE unterminated character literal
 let c = 'a
+# CASE braces in nested strings and chars inside interpolation
+print("a{"}"}b")
+print("a{'{'}b{'}'}c")
+print("a{"\{"}b{"\}"}c")
+print("a{ {"k": "}"}["k"] }b")
+print("a{"b {"c {'}'}"} d"}e")
+# CASE braces in backslash quoted strings inside interpolation
+print("a{\"}\"}b")
+print("a{\"\{\"}b")
+print("a{\"x\" + \"}\"}b")
+print("a{\"{1 + 1}\"}b")
+# CASE unclosed brace in a nested string
+print("x {"{"} y")
+# CASE unclosed brace in a nested string does not take a later closing brace
+func f() {
+    print("x {"{"} y")
+}
+f()
+# CASE unclosed brace in a nested string on a later line
+print("a{"x
+{"}b")

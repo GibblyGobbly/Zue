@@ -1,0 +1,7 @@
+Syntax Error [E0106] in /tmp/zue_test_case.zu at line 1:
+  Unclosed string interpolation expression
+
+   1 | print("x {"{"} y")
+     |            ^ this '{' is in a string inside '{ }', so it starts an interpolation too
+
+Hint: Write '\{' for a brace that is only text, in a nested string as well
