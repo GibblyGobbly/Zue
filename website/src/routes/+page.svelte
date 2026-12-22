@@ -56,7 +56,7 @@
 <section class="hero">
   <div class="glow" aria-hidden="true"></div>
   <div class="wrap center">
-    <a class="badge" href="{base}/learn/conversions/"><span>New</span> Zue 2: typed parameters and conversions</a>
+    <a class="badge" href="{base}/learn/conversions/"><span>New</span> Typed parameters and conversions</a>
     <h1>Simple. Fast. <span class="accent">Fun.</span></h1>
     <p class="sub">A language that reads like JavaScript and runs as native code.</p>
     <p class="go">
